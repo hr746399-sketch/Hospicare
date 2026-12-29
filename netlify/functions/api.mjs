@@ -107,6 +107,20 @@ export async function handler(event, context) {
     console.error("Error type:", error.name);
     console.error("Error code:", error.code);
 
+    const message = error.message || "";
+
+if (/bad auth|authentication failed/i.test(message)) {
+  console.error("REASON: INVALID_USERNAME_OR_PASSWORD");
+} else if (/not authorized|not allowed/i.test(message)) {
+  console.error("REASON: DATABASE_PERMISSION_DENIED");
+} else if (/ip whitelist|ip access list/i.test(message)) {
+  console.error("REASON: IP_ACCESS_DENIED");
+} else if (/fresh production database/i.test(message)) {
+  console.error("REASON: DEMO_DATABASE_BLOCKED");
+} else {
+  console.error("REASON: OTHER_DATABASE_ERROR");
+}
+
     if (
       error.code === 18 ||
       error.code === 8000 ||
