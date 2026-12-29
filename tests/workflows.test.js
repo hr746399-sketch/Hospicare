@@ -1,0 +1,238 @@
+import { PDFDocument } from "pdf-lib";
+async function sample(i) {
+  const doc = await PDFDocument.create();
+  doc.addPage().drawText("Test " + i);
+  return new Blob([await doc.save()]);
+}
+import test from "node:test";
+import assert from "node:assert/strict";
+const base = "http://127.0.0.1:5000/api/";
+function client() {
+  let cookie = "";
+  return async (route, b, method = b ? "POST" : "GET", code = 200) => {
+    const file = b instanceof FormData;
+    const res = await fetch(base + route, {
+      method,
+      headers: {
+        cookie,
+        "X-HospiCare": "1",
+        ...(!file ? { "Content-Type": "application/json" } : {}),
+      },
+      body: file ? b : JSON.stringify(b),
+    });
+    if (res.headers.has("set-cookie"))
+      cookie = res.headers.get("set-cookie").split(";")[0];
+    const value = res.headers.get("content-type")?.includes("json")
+      ? await res.json()
+      : await res.text();
+    assert.equal(
+      res.status,
+      code,
+      route + " " + JSON.stringify(value).slice(0, 120),
+    );
+    return value;
+  };
+}
+const login = async (role) => {
+  const request = client();
+  await request("login", {
+    role,
+    email: role + "@example.test",
+    password: "DemoCare!2026",
+  });
+  assert.equal((await request("me")).role, role);
+  return request;
+};
+test(
+  "Seeded local workflow",
+  { skip: process.env.HC_TEST !== "demo" },
+  async (t) => {
+    const guest = client();
+    await guest("visits", undefined, "GET", 401);
+    const d = await guest("directory");
+    assert.equal(d.doctor[0].password, undefined);
+    const [p, doctor, hospital, lab, admin] = await Promise.all(
+      ["patient", "doctor", "hospital", "lab", "admin"].map(login),
+    );
+    await p("accounts", undefined, "GET", 403);
+    const date = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+    const id = d.doctor.find((x) => x.name === "Dr. Meera Shah")._id;
+    const slots = await guest("slots?role=doctor&id=" + id + "&date=" + date);
+    const b = {
+      date,
+      id,
+      hospitalId: d.doctor.find((x) => x._id === id).hospitalId,
+      time: slots[0],
+      role: "doctor",
+    };
+    const visit = await p("book", b, "POST", 201);
+    await p("book", b, "POST", 409);
+    assert.ok(
+      (await hospital("visits")).visits.some((v) => v._id === visit._id),
+    );
+    await doctor("visits/" + visit._id, { status: "Approved" }, "PUT");
+    await p("book", { ...b, time: slots[1], replace: visit._id });
+    await p("visits/" + visit._id, { status: "Cancelled" }, "PUT");
+    const v = await p("book", b, "POST", 201);
+    await doctor("visits/" + v._id, { status: "Approved" }, "PUT");
+    await doctor("prescriptions", {
+      id: v._id,
+      medicines: [{ name: "Demo", dosage: "Sample", duration: "Demo" }],
+    });
+    await doctor("visits/" + v._id, { status: "Completed" }, "PUT");
+    assert.ok(
+      (await p("visits")).prescriptions.some((x) => x.appointmentId === v._id),
+    );
+    const l = d.lab.find((x) => x.city === "Delhi");
+    const times = await guest("slots?role=lab&id=" + l._id + "&date=" + date);
+    const book = await p(
+      "book",
+      {
+        role: "lab",
+        id: l._id,
+        date,
+        time: times.at(-1),
+        test: l.testsAvailable[0],
+      },
+      "POST",
+      201,
+    );
+    await lab("visits/" + book._id, { status: "Approved" }, "PUT");
+    const f = new FormData();
+    f.append("id", book._id);
+    f.append("name", "Sample");
+    f.append("file", await sample(1), "demo.pdf");
+    await lab("reports", f);
+    const key = "reports/" + (await p("visits")).reports.at(-1)._id;
+    await doctor(key, undefined, "GET", 403);
+    assert.ok((await p(key)).startsWith("%PDF"));
+    const ngo = d.ngo.find((x) => x.city === "Delhi");
+    assert.equal(ngo.password, undefined);
+    await p("messages", { id: ngo._id, message: "Demo volunteer interest" });
+    const n = client();
+    await n("login", {
+      role: "ngo",
+      email: ngo.email,
+      password: "DemoCare!2026",
+    });
+    assert.ok((await n("messages")).every((x) => x.ngoId._id === ngo._id));
+    await n("visits", undefined, "GET", 403);
+    await p(
+      "preferences",
+      { need: "doctor", city: "Delhi", speciality: "Cardiology" },
+      "PUT",
+    );
+    assert.equal((await p("me")).user.speciality, "Cardiology");
+    const schedule = await guest(
+      "hospitals/" + b.hospitalId + "/availability?date=" + date,
+    );
+    assert.ok(!schedule[id].includes(b.time));
+    assert.ok(
+      Object.keys(schedule).every(
+        (k) => d.doctor.find((x) => x._id === k).hospitalId === b.hospitalId,
+      ),
+    );
+    await p(
+      "book",
+      { ...b, hospitalId: d.hospital.find((x) => x._id !== b.hospitalId)._id },
+      "POST",
+      409,
+    );
+  },
+);
+test(
+  "Verification and hospital affiliation",
+  { skip: !process.env.HC_DEMO_LOG },
+  async () => {
+    const { readFile } = await import("node:fs/promises");
+    const admin = await login("admin"),
+      hospital = await login("hospital"),
+      guest = client();
+    const d = await guest("directory");
+    const h = d.hospital.find((h) => h.city === "Delhi");
+    for (const role of ["patient", "doctor", "hospital", "lab", "ngo"]) {
+      const request = client(),
+        email = role + Date.now() + "@example.test",
+        password = "Example1234!";
+      const info = {
+        role,
+        email,
+        password,
+        name: "Sample applicant",
+        phone: "9999999999",
+        registrationNumber: "EX" + Date.now(),
+        address: "Demo Road",
+        state: "Delhi",
+        city: "Test",
+        about: "Test NGO",
+        hospitalType: "Clinic",
+        contactPersonName: "Manager",
+        latitude: 24,
+        longitude: 71,
+        testsAvailable: "Example",
+        hospitalId: h._id,
+        experience: 7,
+        consultationFee: 490,
+        speciality: "Test speciality",
+        qualification: "Example",
+      };
+      await request("register", info);
+      await request("login", { role, email, password });
+      const id = (await request("me")).user._id;
+      const path = "accounts/" + role + "/" + id;
+      await request("visits", undefined, "GET", 403);
+      await admin(
+        path,
+        { status: "Approved", note: "Missing evidence" },
+        "PUT",
+        409,
+      );
+      await request("verification/send", {});
+      const line = (await readFile(process.env.HC_DEMO_LOG, "utf8"))
+        .split("\n")
+        .find((s) => s.includes(email));
+      await request("verification/confirm", { code: line.split(" ").at(-1) });
+      const { required } = await request("verification");
+      async function files() {
+        const f = new FormData();
+        f.append("consent", "yes");
+        for (const i of required.keys())
+          f.append("proof", await sample(i), "demo.pdf");
+        return f;
+      }
+      await request("verification", await files());
+      if (role === "patient") {
+        await admin(path, { status: "Rejected", note: "Resubmit" }, "PUT");
+        assert.equal((await request("verification")).reviewNote, "Resubmit");
+        await request("verification", await files());
+      }
+      const { submission } = await request("verification");
+      const decision = {
+        status: "Approved",
+        submission,
+        reviewed: true,
+        note: "Reviewed test fixtures",
+      };
+      await admin(path, decision, "PUT", 409);
+      for (const [i] of required.entries()) {
+        const url = "evidence/" + role + "/" + id + "/" + submission + "/" + i;
+        await request(url, undefined, "GET", 403);
+        assert.ok((await admin(url)).startsWith("%PDF"));
+      }
+      if (role === "doctor") {
+        await admin(path, decision, "PUT", 409);
+        await hospital("affiliation/" + id, { confirm: true }, "PUT");
+      }
+      await admin(path, decision, "PUT");
+      await admin(
+        "evidence/" + role + "/" + id + "/" + submission + "/0",
+        undefined,
+        "GET",
+        404,
+      );
+      if (role !== "patient")
+        assert.ok((await guest("directory"))[role].some((x) => x._id === id));
+      else await request("visits");
+    }
+  },
+);

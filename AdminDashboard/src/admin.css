@@ -1,0 +1,57 @@
+body {
+  background: #f4f7fb;
+}
+header img {
+  display: block;
+}
+aside {
+  background: #0d284a;
+  color: white;
+}
+aside a,
+aside button.plain,
+aside small {
+  color: #d5eaff;
+}
+.panel {
+  width: min(1380px, 95%);
+}
+.stats a {
+  border-left: 4px solid #1c8ee8;
+}
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+}
+.consent input {
+  width: 20px;
+  flex: none;
+}
+label {
+  margin-top: 14px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 920px) {
+  aside {
+    padding: 14px;
+  }
+}
+@media (max-width: 560px) {
+  header .bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 0;
+  }
+  header img {
+    width: 100px;
+  }
+  header a,
+  header strong {
+    font-size: 13px;
+  }
+}
