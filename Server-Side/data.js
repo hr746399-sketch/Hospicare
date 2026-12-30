@@ -59,6 +59,7 @@ export const names = {
 };
 for (const m of Object.values(accounts))
   m.schema.add({
+    avatarFile: String,
     emailVerified: Boolean,
     reviewPassed: Boolean,
     registrationKey: { type: String, unique: true, sparse: true },

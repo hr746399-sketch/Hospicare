@@ -1,3 +1,4 @@
+import {PhotoEditor} from "./Avatar";
 import { useState, useEffect } from "react";
 import { api, useApp, Form, Field, Status } from "./shared";
 import { ShieldCheck } from "lucide-react";
@@ -30,6 +31,7 @@ export function Verification() {
   }
   return (
     <div className="wrap page narrow">
+      <PhotoEditor />
       <section className="card pad">
         <ShieldCheck color="#095ebc" />
         <h2>Verify your {me.role} account</h2>

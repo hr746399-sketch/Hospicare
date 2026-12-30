@@ -149,14 +149,14 @@ function gate(...roles) {
     if (
       role !== "admin" &&
       (!u.get("reviewPassed") || u.get(state(role)) !== "Approved") &&
-      !["/me", "/profile", "/photo"].includes(req.path) &&
+      !["/me", "/profile", "/photo", "/avatar"].includes(req.path) &&
       !req.path.startsWith("/verification")
     )
       check(false, "Complete document verification first.");
     if (
       role === "doctor" &&
       u.get(state(role)) === "Approved" &&
-      !["/me", "/profile", "/photo"].includes(req.path) &&
+      !["/me", "/profile", "/photo", "/avatar"].includes(req.path) &&
       !req.path.startsWith("/verification")
     )
       check(
