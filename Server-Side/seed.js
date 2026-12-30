@@ -124,6 +124,6 @@ for (const [i, city] of ["Delhi", "Mumbai", "Bengaluru"].entries()) {
   });
 }
 await Notice.create({
-  text: "Demo directory · All providers and bookings are fictional. Use sample details only.",
+  text: "Demo directory · All listings and bookings are fictional. Use sample details only.",
 });
 await mongoose.disconnect();

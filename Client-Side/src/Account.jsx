@@ -1,22 +1,17 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { apiRoot, api, useApp, Field, Form } from "./shared";
 export function Account({ mode }) {
-  const [params, set] = useSearchParams(),
-    { data, refresh, nav, show, admin, provider } = useApp();
-  const roles = ["doctor","hospital","lab","ngo"];
-  const r = admin ? "admin" : provider ?
-    (roles.includes(params.get("role")) ? params.get("role") : "doctor") : "patient",
-    reg = mode === "register",
-    login = mode === "login";
-  const next = r === "patient" && params.get("next");
-  const query =
-    "?" + new URLSearchParams({ role: r, ...(next ? { next } : {}) });
+  const [params] = useSearchParams();
+  const {data, refresh, nav, show} = useApp();
+  const reg = mode === "register", login = mode === "login";
+  const next = params.get("next");
+  const query = next ? "?" + new URLSearchParams({next}) : "";
   const submit = async (b) => {
-    b.role = r;
+    b.role = "patient";
     if (mode === "forgot") {
       await api("forgot", b);
       show("If registered, check your email for the code.");
-      nav("/reset" + query + "&email=" + encodeURIComponent(b.email));
+      nav("/reset" + query + (query ? "&" : "?") + "email=" + encodeURIComponent(b.email));
       return;
     }
     await api(mode, b);
@@ -38,8 +33,8 @@ export function Account({ mode }) {
         <h2>
           {
             {
-              register: provider ? "Provider registration" : admin ? "Create admin account" : "Create patient account",
-              login: provider ? "Provider sign in" : admin ? "Admin sign in" : "Patient sign in",
+              register: "Create patient account",
+              login: "Patient sign in",
               forgot: "Recover account",
               reset: "Reset password",
             }[mode]
@@ -48,12 +43,12 @@ export function Account({ mode }) {
         {params.has("googleError") && (
           <p role="alert">
             Google sign-in failed. Use a registered Gmail or Workspace account
-            for the selected role.
+            for your patient account.
           </p>
         )}
         {login && data.googleEnabled && (
           <p>
-            <a className="btn outline" href={apiRoot + "google?role=" + r}>
+            <a className="btn outline" href={apiRoot + "google?role=patient"}>
               Continue with Google
             </a>
           </p>
@@ -61,7 +56,7 @@ export function Account({ mode }) {
         <Form
           button={
             {
-              register: r === "ngo" ? "Submit listing" : "Register",
+              register: "Register",
               login: "Sign in",
               forgot: "Email a code",
               reset: "Update password",
@@ -69,22 +64,10 @@ export function Account({ mode }) {
           }
           submit={submit}
         >
-          {provider && <Field name="role" label="Account type"
-            options={roles.map(v => [v, v === "ngo" ? "NGO" : v[0].toUpperCase()+v.slice(1)])}
-            value={r} onChange={e => set({ role: e.target.value })} />}
-          {reg && (
-            <>
-              <Field
-                name="name"
-                label={
-                  ["hospital", "lab", "ngo"].includes(r)
-                    ? "Organisation name"
-                    : "Full name"
-                }
-              />
-              <Field name="phone" type="tel" pattern="[+]?[0-9]{10,15}" />
-            </>
-          )}
+          {reg && <>
+            <Field name="name" label="Full name" />
+            <Field name="phone" type="tel" pattern="[+]?[0-9]{10,15}" />
+          </>}
           <Field
             name="email"
             type="email"
@@ -103,83 +86,7 @@ export function Account({ mode }) {
               }
             />
           )}
-          {reg && (
-            <>
-              {r === "admin" && (
-                <Field
-                  name="secret"
-                  type="password"
-                  label="First admin setup secret"
-                />
-              )}
-              {["doctor", "hospital", "lab", "ngo"].includes(r) && (
-                <Field name="registrationNumber" />
-              )}
-              {["hospital", "lab", "ngo"].includes(r) && (
-                <>
-                  <Field name="address" />
-                  <Field name="city" />
-                  {r !== "ngo" && <Field name="state" />}
-                </>
-              )}
-              {r === "ngo" && <Field name="about" type="area" />}
-              {r === "doctor" && (
-                <>
-                  <Field
-                    name="hospitalId"
-                    label="Hospital"
-                    options={data.hospital.map((h) => [
-                      h._id,
-                      h.hospitalName + " · " + h.city,
-                    ])}
-                  />
-                  <Field name="speciality" />
-                  <Field name="qualification" />
-                  <Field
-                    name="experience"
-                    label="Years of experience"
-                    type="number"
-                    min="0"
-                  />
-                  <Field name="consultationFee" type="number" min="0" />
-                </>
-              )}
-              {r === "hospital" && (
-                <>
-                  <Field name="hospitalType" />
-                  <small>
-                    Enter the map coordinates of your hospital entrance to
-                    enable nearby search.
-                  </small>
-                  <Field
-                    name="latitude"
-                    type="number"
-                    min="-90"
-                    max="90"
-                    step="any"
-                  />
-                  <Field
-                    name="longitude"
-                    type="number"
-                    min="-180"
-                    max="180"
-                    step="any"
-                  />
-                  <Field name="contactPersonName" />
-                  <Field name="services" optional />
-                </>
-              )}
-              {r === "lab" && (
-                <Field name="testsAvailable" label="Tests (comma separated)" />
-              )}
-              {r !== "admin" && (
-                <small>
-                  After sign-in, verify your email and submit documents for
-                  approval.
-                </small>
-              )}
-            </>
-          )}
+          {reg && <small>After sign-in, verify your email and submit documents for approval.</small>}
         </Form>
         {login && (
           <p>

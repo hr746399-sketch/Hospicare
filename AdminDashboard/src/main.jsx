@@ -9,8 +9,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { api, Context } from "../../Client-Side/src/shared";
-import { Account } from "../../Client-Side/src/Account";
-import { Panel } from "../../Client-Side/src/Panel";
+import { Account } from "../../ProviderDashboard/src/Account";
+import { Panel } from "../../ProviderDashboard/src/Panel";
 import { Review, Audit } from "./Review";
 import "../../Client-Side/src/style.css";
 import "./admin.css";

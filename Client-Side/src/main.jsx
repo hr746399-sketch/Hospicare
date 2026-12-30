@@ -55,7 +55,7 @@ function App() {
         api("me").catch(() => null),
       ]);
       setData(d);
-      setMe(m);
+      setMe(m?.role === "patient" ? m : null);
       fail("");
     } catch (e) {
       fail(e.message);
@@ -65,6 +65,13 @@ function App() {
     refresh();
   }, []);
   useEffect(() => {
+    if (/^\/(login|register|forgot|reset)\/?$/i.test(loc.pathname)) {
+      const params = new URLSearchParams(loc.search);
+      if (params.has("role")) {
+        params.delete("role");
+        nav({pathname:loc.pathname, search:params.toString()}, {replace:true});
+      }
+    }
     toggle(false);
     scrollTo(0, 0);
   }, [loc]);
@@ -208,7 +215,7 @@ function App() {
                 <Route
                   key={r + mode}
                   path={"/" + r + "-" + mode}
-                  element={<Navigate to={"/" + mode + "?role=" + r} replace />}
+                  element={<Navigate to={"/" + mode} replace />}
                 />
               )),
             )}

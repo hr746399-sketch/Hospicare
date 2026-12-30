@@ -1,9 +1,7 @@
-import { GalleryManager } from "./Gallery";
-import Analytics from "./Analytics";
 import { Care } from "./Care";
 import { calendar } from "./calendar";
 import { useState, useEffect, useCallback } from "react";
-import { Link, NavLink, useParams } from "react-router-dom";
+import { Link, NavLink, Navigate, useParams } from "react-router-dom";
 import { CalendarDays, RefreshCw, Download, LogOut } from "lucide-react";
 import {
   apiRoot, api,
@@ -18,42 +16,13 @@ import {
   nice,
 } from "./shared";
 const tabs = {
-  analytics: "Analytics",
-  audit: "Review history",
   overview: "Overview",
   visits: "Appointments",
   records: "Medical records",
-  doctor: "Doctors",
-  hospital: "Hospitals",
-  patient: "Patients",
-  lab: "Labs",
-  ngo: "NGOs",
   community: "Community requests",
   notices: "Notifications",
-  gallery: "Photo gallery",
   profile: "Profile & settings",
 };
-const plural = {
-  patient: ["visits", "records", "community"],
-  doctor: ["visits", "patient", "records"],
-  lab: ["visits", "records"],
-  hospital: ["visits", "doctor"],
-  ngo: ["community"],
-  admin: [
-    "audit",
-    "visits",
-    "hospital",
-    "doctor",
-    "lab",
-    "patient",
-    "ngo",
-    "community",
-  ],
-};
-const statusOf = (p) =>
-  p.disabled
-    ? "Blocked"
-    : p.verificationStatus || p.approvalStatus || "Approved";
 function download(rows) {
   const csv = rows
     .map((row) =>
@@ -76,7 +45,6 @@ function download(rows) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 export function Panel() {
-  const { Audit } = useApp();
   const {
     me: { role: r, user: u },
     data,
@@ -88,43 +56,19 @@ export function Panel() {
   const [result, set] = useState(),
     [error, fail] = useState(""),
     [busy, lock] = useState(false);
-  const tab = useParams()["*"] || (r === "ngo" ? "community" : "overview");
+
+  const links = Object.keys(tabs);
+  const tab = useParams()["*"] || "overview";
   const load = useCallback(async () => {
     try {
-      if (
-        ["doctor", "lab", "hospital"].includes(r) &&
-        statusOf(u) !== "Approved"
-      ) {
-        set({
-          accounts:
-            r === "hospital"
-              ? { doctor: [] }
-              : r === "doctor"
-                ? { patient: [] }
-                : {},
-        });
-        fail("");
-        return;
-      }
-      const [v, a, m] = await Promise.all([
-        r === "ngo" ? { visits: [] } : api("visits"),
-        ["admin", "hospital"].includes(r) ? api("accounts") : {},
-        ["admin", "patient", "ngo"].includes(r) ? api("messages") : [],
-      ]);
-      if (r === "doctor")
-        a.patient = Array.from(
-          new Map(
-            v.visits
-              .filter((x) => x.patientId)
-              .map((x) => [x.patientId._id, x.patientId]),
-          ).values(),
-        );
-      set({ ...v, accounts: a, messages: m });
+
+      const [v,messages] = await Promise.all([api("visits"),api("messages")]);
+      set({...v,messages});
       fail("");
     } catch (e) {
       fail(e.message);
     }
-  }, [r, statusOf(u)]);
+  }, [u._id]);
   useEffect(() => {
     load();
     const handle = () => {
@@ -150,26 +94,14 @@ export function Panel() {
       lock(false);
     }
   }
-  const links = [
-    ...(r === "ngo" ? [] : ["overview"]),
-    ...plural[r],
-    ...(["admin", "doctor", "hospital", "lab"].includes(r)
-      ? ["analytics"]
-      : []),
-    ...(["hospital","ngo","lab"].includes(r) ? ["gallery"] : []),
-    "notices",
-    "profile",
-  ];
   const {
     visits = [],
-    accounts = {},
     messages = [],
     prescriptions = [],
     reports = [],
   } = result || {};
   const pending = visits.filter((x) => x.status === "Pending").length,
     done = visits.filter((x) => x.status === "Completed");
-  const total = done.reduce((s, x) => s + (x.fee || 0), 0);
   const notices = visits
     .slice()
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
@@ -178,8 +110,8 @@ export function Panel() {
     ["visits", visits.length, "Appointments"],
     ["visits", pending, "Pending"],
     ["visits", done.length, "Completed"],
-    ...Object.keys(accounts).map((k) => [k, accounts[k].length, tabs[k]]),
   ];
+  if (!links.includes(tab)) return <Navigate replace to="/dashboard" />;
   return (
     <div className="wrap page panel">
       <aside>
@@ -215,28 +147,15 @@ export function Panel() {
             Refresh
           </button>
         </div>
-        {statusOf(u) !== "Approved" && (
-          <p className="info">Directory listing · {statusOf(u)}</p>
-        )}
-        {r === "doctor" && !u.availableSlots?.length && (
-          <p className="info">
-            <Link to="/dashboard/profile">Set your weekly hours</Link> to enable
-            bookings.
-          </p>
-        )}
         {error ? (
           <p role="alert">{error}</p>
         ) : !result ? (
           "Loading…"
         ) : (
           <>
-            {tab === "analytics" && links.includes("analytics") && (
-              <Analytics visits={visits} />
-            )}
-            {tab === "audit" && r === "admin" && <Audit />}
-            {tab === "overview" && r !== "ngo" && (
+            {tab === "overview" && (
               <>
-                {r === "patient" && <Care />}
+                <Care />
                 <div className="grid stats">
                   {stats.map(([to, n, l]) => (
                     <Link className="card pad" key={l} to={"/dashboard/" + to}>
@@ -245,48 +164,6 @@ export function Panel() {
                     </Link>
                   ))}
                 </div>
-                {["hospital", "admin", "doctor"].includes(r) && (
-                  <div className="info">
-                    Completed consultation fees · ₹
-                    {total.toLocaleString("en-IN")} (payment not tracked)
-                    <p>
-                      {Object.entries(
-                        done.reduce((a, v) => {
-                          const key = v.appointmentDate.slice(0, 7);
-                          a[key] = (a[key] || 0) + (v.fee || 0);
-                          return a;
-                        }, {}),
-                      ).map(([month, n]) => (
-                        <small key={month}>
-                          {month} · ₹{n}　
-                        </small>
-                      ))}
-                    </p>
-                  </div>
-                )}
-                {r === "admin" && (
-                  <>
-                    <Title>Awaiting review</Title>
-                    <div className="filters">
-                      {["doctor", "hospital", "lab", "ngo", "patient"].map(
-                        (k) => (
-                          <Link
-                            className="outline btn"
-                            key={k}
-                            to={"/dashboard/" + k}
-                          >
-                            {tabs[k]} ·{" "}
-                            {
-                              accounts[k].filter(
-                                (x) => statusOf(x) === "Pending",
-                              ).length
-                            }
-                          </Link>
-                        ),
-                      )}
-                    </div>
-                  </>
-                )}
                 <Title to="/dashboard/visits">Upcoming requests & visits</Title>
                 <Visits
                   items={visits
@@ -308,9 +185,6 @@ export function Panel() {
             )}
             {tab === "visits" && (
               <Visits items={visits} act={act} save={save} />
-            )}
-            {Object.hasOwn(accounts, tab) && (
-              <Accounts key={tab} role={tab} items={accounts[tab]} act={act} />
             )}
             {tab === "records" && (
               <>
@@ -360,7 +234,6 @@ export function Panel() {
                 ))}
               </>
             )}
-            {tab === "gallery" && links.includes(tab) && <GalleryManager />}
             {tab === "profile" && <Profile save={save} />}
             {tab === "notices" && (
               <>
@@ -381,41 +254,15 @@ export function Panel() {
                   </article>
                 ))}
                 <Title>Announcements</Title>
-                {r === "admin" && (
-                  <Form
-                    button="Publish to everyone"
-                    submit={(b) => save("notices", b)}
-                    reset
-                  >
-                    <Field
-                      name="text"
-                      type="area"
-                      label="Public announcement"
-                      maxLength={400}
-                    />
-                  </Form>
-                )}
                 {!data.notices.length && <Empty>No announcements.</Empty>}
                 {data.notices.map((n) => (
                   <article className="card pad" key={n._id}>
                     {n.text}
-                    {r === "admin" && (
-                      <p>
-                        <button
-                          className="outline"
-                          onClick={() =>
-                            act("notices/" + n._id, undefined, "DELETE")
-                          }
-                        >
-                          Remove
-                        </button>
-                      </p>
-                    )}
                   </article>
                 ))}
               </>
             )}
-            {(tab === "community" || (r === "ngo" && tab === "overview")) && (
+            {tab === "community" && (
               <>
                 {!messages.length && <Empty>No community requests.</Empty>}
                 {messages.map((m) => (
@@ -423,17 +270,7 @@ export function Panel() {
                     <h3>{m.ngoId?.name}</h3>
                     {m.patientId?.fullName} · {m.patientId?.email}
                     <p>{m.message}</p>
-                    {m.closed ? (
-                      "Closed"
-                    ) : ["admin", "ngo"].includes(r) ? (
-                      <button
-                        onClick={() => act("messages/" + m._id, {}, "PUT")}
-                      >
-                        Mark resolved
-                      </button>
-                    ) : (
-                      "Open"
-                    )}
+                    {m.closed ? "Closed" : "Open"}
                   </article>
                 ))}
               </>
@@ -444,131 +281,8 @@ export function Panel() {
     </div>
   );
 }
-function Accounts({ role, items, act }) {
-  const { Review } = useApp();
-  const { me, data } = useApp(),
-    [q, set] = useState(""),
-    [filter, choose] = useState("");
-  const list = items.filter(
-    (x) =>
-      (!filter || filter === statusOf(x)) &&
-      [x[names[role]], x.city, x.email, x.phone, x.speciality]
-        .join(" ")
-        .toLowerCase()
-        .includes(q.toLowerCase()),
-  );
-  const block = ["patient", "lab"].includes(role) ? "Blocked" : "Rejected";
-  return (
-    <>
-      <div className="filters">
-        <input
-          placeholder="Search records"
-          aria-label="Search records"
-          value={q}
-          onChange={(e) => set(e.target.value)}
-        />
-        <select
-          aria-label="Account status"
-          onChange={(e) => choose(e.target.value)}
-        >
-          <option value="">All statuses</option>
-          <option>Pending</option>
-          <option>Approved</option>
-          <option>{block}</option>
-        </select>
-        <button
-          className="outline"
-          onClick={() =>
-            download([
-              ["Name", "Email", "Phone", "Status"],
-              ...list.map((x) => [
-                x[names[role]],
-                x.email,
-                x.phone || x.phoneNumber,
-                statusOf(x),
-              ]),
-            ])
-          }
-        >
-          Export CSV
-        </button>
-        <button className="outline" onClick={() => print()}>
-          Print / PDF
-        </button>
-      </div>
-      {!list.length && <Empty>No matching records.</Empty>}
-      {list.map((x) => (
-        <article className="card pad" key={x._id}>
-          <div className="split">
-            <h3>{x[names[role]]}</h3>
-            <Status value={statusOf(x)} />
-          </div>
-          <p>
-            {[x.email, x.phone || x.phoneNumber, x.speciality, x.city]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          <details>
-            <summary>View details</summary>
-            <p>
-              {[
-                x.address,
-                x.qualification,
-                x.about,
-                x.contactPersonName,
-                x.testsAvailable?.join(", "),
-                data.hospital.find((h) => h._id === x.hospitalId)?.hospitalName,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            {(x.registrationNumber || x.medicalRegistrationNumber) && (
-              <p>
-                Registration ·{" "}
-                {x.registrationNumber || x.medicalRegistrationNumber}
-              </p>
-            )}
-            <small>ID · {x._id}</small>
-          </details>
-          {me.role === "admin" && Review && (
-            <Review
-              key={x.submission || statusOf(x)}
-              role={role}
-              x={x}
-              act={act}
-            />
-          )}
-          {me.role === "hospital" && (
-            <div className="filters">
-              <strong>
-                {x.hospitalConfirmed ? "Affiliated" : "Awaiting affiliation"}
-              </strong>
-              <button
-                onClick={() => {
-                  if (confirm("Confirm this change to hospital affiliation?"))
-                    act(
-                      "affiliation/" + x._id,
-                      { confirm: !x.hospitalConfirmed },
-                      "PUT",
-                    );
-                }}
-              >
-                {x.hospitalConfirmed
-                  ? "Revoke affiliation"
-                  : "Confirm affiliation"}
-              </button>
-            </div>
-          )}
-        </article>
-      ))}
-    </>
-  );
-}
 function Visits({ items, act, save, summary }) {
-  const {
-      me: { role: r },
-    } = useApp(),
-    [filter, set] = useState(""),
+  const [filter, set] = useState(""),
     [q, search] = useState("");
   const list = items.filter(
     (x) =>
@@ -630,17 +344,8 @@ function Visits({ items, act, save, summary }) {
       {list.map((v) => {
         const pending = v.status === "Pending",
           active = v.status === "Approved",
-          patient = r === "patient",
-          provider = v.doctorId || v.labId;
-        const actions = patient
-          ? pending || active
-            ? ["Cancelled"]
-            : []
-          : pending
-            ? ["Approved", "Rejected"]
-            : active
-              ? ["Completed"]
-              : [];
+          clinician = v.doctorId || v.labId;
+        const actions = pending || active ? ["Cancelled"] : [];
         return (
           <article className="card pad" key={v._id}>
             <div className="split">
@@ -650,7 +355,6 @@ function Visits({ items, act, save, summary }) {
               <Status value={v.status} />
             </div>
             <h3>
-              {patient ? "" : v.patientId?.fullName + " · "}
               {v.doctorId?.name || v.labId?.labName}
             </h3>
             <p>
@@ -659,7 +363,6 @@ function Visits({ items, act, save, summary }) {
                 v.test,
                 v.consultationType,
                 v.fee != null ? "₹" + v.fee : null,
-                !patient && v.patientId?.phone,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -669,18 +372,18 @@ function Visits({ items, act, save, summary }) {
               <>
                 {actions.length > 0 && (
                   <div className="filters">
-                    {patient && active && /^\d{4}-/.test(v.appointmentDate) && (
+                    {active && /^\d{4}-/.test(v.appointmentDate) && (
                       <button className="outline" onClick={() => calendar(v)}>
                         <CalendarDays size={16} /> Add to calendar
                       </button>
                     )}
-                    {patient && provider && (
+                    {clinician && (
                       <Link
                         to={
                           "/book/" +
                           (v.doctorId ? "doctor" : "lab") +
                           "/" +
-                          provider._id +
+                          clinician._id +
                           "?replace=" +
                           v._id
                         }
@@ -701,22 +404,11 @@ function Visits({ items, act, save, summary }) {
                             act("visits/" + v._id, { status }, "PUT");
                         }}
                       >
-                        {
-                          {
-                            Approved: "Confirm",
-                            Rejected: "Reject",
-                            Cancelled: "Cancel visit",
-                            Completed: "Mark complete",
-                          }[status]
-                        }
+                        Cancel visit
                       </button>
                     ))}
                   </div>
                 )}
-                {(active || v.status === "Completed") &&
-                  ["doctor", "lab"].includes(r) && (
-                    <Record visit={v} save={save} lab={r === "lab"} />
-                  )}
               </>
             )}
           </article>
@@ -725,117 +417,18 @@ function Visits({ items, act, save, summary }) {
     </>
   );
 }
-function Record({ visit, save, lab }) {
-  const [n, set] = useState(1);
-  return (
-    <details>
-      <summary>{lab ? "Upload report" : "Add prescription"}</summary>
-      <Form
-        reset
-        button="Save to patient records"
-        submit={async (b) => {
-          if (lab) {
-            const f = new FormData();
-            for (const [k, v] of Object.entries({ ...b, id: visit._id }))
-              f.append(k, v);
-            await save("reports", f);
-          } else {
-            await save("prescriptions", {
-              id: visit._id,
-              notes: b.notes,
-              medicines: Array.from({ length: n }, (_, i) => ({
-                name: b["name" + i],
-                dosage: b["dose" + i],
-                duration: b["duration" + i],
-              })),
-            });
-            set(1);
-          }
-        }}
-      >
-        {lab ? (
-          <>
-            <Field name="name" label="Report name" defaultValue={visit.test} />
-            <Field
-              name="file"
-              type="file"
-              label="Report PDF · max 4 MB"
-              accept="application/pdf"
-            />
-          </>
-        ) : (
-          <>
-            {Array.from({ length: n }, (_, i) => (
-              <div className="grid" key={i}>
-                <Field name={"name" + i} label="Medicine" />
-                <Field name={"dose" + i} label="Dosage" />
-                <Field name={"duration" + i} label="Duration" />
-              </div>
-            ))}
-            <button
-              type="button"
-              className="outline"
-              onClick={() => set(n + 1)}
-            >
-              Add medicine
-            </button>
-            {n > 1 && (
-              <button
-                type="button"
-                className="plain"
-                onClick={() => set(n - 1)}
-              >
-                Remove last
-              </button>
-            )}
-          </>
-        )}
-        <Field name="notes" type="area" optional />
-      </Form>
-    </details>
-  );
-}
 function Profile({ save }) {
   const {
       me: { role: r, user: u },
     } = useApp(),
     [revision, update] = useState(0);
-  const days = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split(
-    " ",
-  );
   return (
     <>
-      {["hospital", "lab", "doctor"].includes(r) && (
-        <Form
-          reset
-          className="card pad"
-          submit={async (b) => {
-            const f = new FormData();
-            f.append("file", b.file);
-            await save("photo", f);
-          }}
-          button="Update listing photo"
-        >
-          <Field
-            name="file"
-            label="Public listing photo · JPG, PNG or WebP up to 4 MB"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-          />
-        </Form>
-      )}
       <Form
         key={revision}
         className="card pad"
         button="Save changes"
         submit={async (b) => {
-          b.availableSlots = days
-            .filter((d) => b[d])
-            .map((day) => ({
-              day,
-              startTime: b[day + "Start"],
-              endTime: b[day + "End"],
-            }));
           await save("profile", b, "PUT");
           update(revision + 1);
         }}
@@ -844,22 +437,18 @@ function Profile({ save }) {
         <Field
           name="name"
           defaultValue={u[names[r]]}
-          readOnly={r !== "admin"}
+          readOnly
         />
         <Field
           name="phone"
           type="tel"
           defaultValue={u.phone || u.phoneNumber}
         />
-        {["patient", "hospital", "lab"].includes(r) && (
           <Field
             name="address"
-            optional={r === "patient"}
+            optional
             defaultValue={u.address}
           />
-        )}
-        {r === "patient" && (
-          <>
             <Field
               name="age"
               type="number"
@@ -869,74 +458,6 @@ function Profile({ save }) {
               defaultValue={u.age}
             />
             <Field name="gender" optional defaultValue={u.gender} />
-          </>
-        )}
-        {r === "lab" && (
-          <Field
-            name="testsAvailable"
-            label="Tests (comma separated)"
-            defaultValue={u.testsAvailable.join(", ")}
-          />
-        )}
-        {r === "hospital" && (
-          <>
-            <Field name="services" optional defaultValue={u.services} />
-            <Field
-              type="number"
-              step="any"
-              min="-90"
-              max="90"
-              name="latitude"
-              defaultValue={u.latitude}
-            />
-            <Field
-              type="number"
-              step="any"
-              min="-180"
-              max="180"
-              name="longitude"
-              defaultValue={u.longitude}
-            />
-          </>
-        )}
-        {r === "doctor" && (
-          <>
-            <Field name="about" type="area" optional defaultValue={u.about} />
-            <Field
-              name="consultationFee"
-              type="number"
-              min="0"
-              defaultValue={u.consultationFee}
-            />
-            <h3>Weekly hours · IST</h3>
-            <small>Select working days. Use half-hour increments.</small>
-            {days.map((d) => {
-              const slot = u.availableSlots.find((s) => s.day === d);
-              return (
-                <div className="hours" key={d}>
-                  <label>
-                    <input type="checkbox" name={d} defaultChecked={!!slot} />{" "}
-                    {d}
-                  </label>
-                  <input
-                    type="time"
-                    step="1800"
-                    name={d + "Start"}
-                    aria-label={d + " start"}
-                    defaultValue={slot?.startTime || "09:00"}
-                  />
-                  <input
-                    type="time"
-                    step="1800"
-                    name={d + "End"}
-                    aria-label={d + " end"}
-                    defaultValue={slot?.endTime || "17:00"}
-                  />
-                </div>
-              );
-            })}
-          </>
-        )}
         <details>
           <summary>Change password</summary>
           <Field

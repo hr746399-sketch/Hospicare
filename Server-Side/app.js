@@ -506,11 +506,13 @@ api.get("/directory", async (req, res) => {
       approved,
       "name city address phone email about gallery",
     ),
-    notices: await Notice.find().sort("-createdAt").limit(10),
+    notices: (await Notice.find().sort("-createdAt").limit(10).lean()).map(n =>
+      n.text === "Demo directory · All providers and bookings are fictional. Use sample details only."
+        ? {...n,text:"Demo directory · All listings and bookings are fictional. Use sample details only."} : n),
   });
 });
 async function provider(r, id) {
-  check(["lab", "doctor"].includes(r), "Choose a provider.", 400);
+  check(["lab", "doctor"].includes(r), "Choose a doctor or lab.", 400);
   const p = await accounts[r].findOne({
     _id: field(id),
     [state(r)]: "Approved",
@@ -522,7 +524,7 @@ async function provider(r, id) {
     p &&
       (r === "lab" ||
         (await Hospital.exists({ _id: p.hospitalId, ...approved }))),
-    "Provider unavailable.",
+    "This listing is unavailable.",
     404,
   );
   return p;

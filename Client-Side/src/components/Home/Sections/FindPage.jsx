@@ -1,4 +1,3 @@
-import CardSlider from "../../../CardSlider";
 import { Link } from "react-router-dom";
 const findPage = [
   ["Visit a Doctor", "image_pharm2.webp", "Book now", "/doctors"],
@@ -10,7 +9,7 @@ export default function FindPage() {
   return (
     <div className="find-container">
       <h2>What are you looking for?</h2>
-      <CardSlider label="Services" className="find-card-gallery">
+      <div className="find-card-gallery">
         {findPage.map(([title, img, status, path]) => (
           <Link key={path} className="find-card" to={path}>
             <img src={"/" + img} alt="" />
@@ -20,7 +19,7 @@ export default function FindPage() {
             </div>
           </Link>
         ))}
-      </CardSlider>
+      </div>
     </div>
   );
 }
