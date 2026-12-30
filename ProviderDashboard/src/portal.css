@@ -1,0 +1,6 @@
+.provider-bar strong {display:flex;align-items:center;gap:8px;color:#145ba9;font-size:15px}
+.provider-entry {background:linear-gradient(140deg,#e8f3ff,#f8fbff 58%,#e1f6f3)}
+.provider-entry .auth {padding-block:clamp(24px,7vh,80px)}
+.provider-entry .auth .card {box-shadow:0 20px 55px #16477e10;border-top:4px solid #1766ce}
+.provider-entry .auth p:last-child {margin-bottom:0}
+@media(max-width:480px){.provider-bar strong{font-size:13px}.provider-bar img{width:115px}}

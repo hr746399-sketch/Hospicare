@@ -84,18 +84,12 @@ function App() {
       show(e.message);
     }
   };
+  const authPage = /^\/(login|register|reset|forgot)\/?$/i.test(loc.pathname);
   const links = Object.entries(paths).map(([r, path]) => (
     <NavLink key={r} to={path}>
       {r === "doctor" ? "Find doctors" : labels[r]}
     </NavLink>
   ));
-  if (me?.role === "admin")
-    return (
-      <div className="empty">
-        <a href="/admin/">Open administration</a> ·{" "}
-        <button onClick={logout}>Sign out</button>
-      </div>
-    );
   return (
     <Context.Provider
       value={{
@@ -113,6 +107,7 @@ function App() {
       <header>
         <div className="wrap bar">
           <Logo />
+          {!authPage && <>
           <nav className={menu ? "open" : ""}>
             <NavLink to="/">Home</NavLink>
             {links}
@@ -156,7 +151,7 @@ function App() {
             >
               {menu ? <X /> : <Menu />}
             </button>
-          </div>
+          </div></>}
         </div>
       </header>
       {notice && (
@@ -196,11 +191,7 @@ function App() {
               path="/dashboard/*"
               element={
                 me ? (
-                  me.role === "admin" ? (
-                    <div className="empty">
-                      <a href="/admin/">Open administration</a>
-                    </div>
-                  ) : !me.user.reviewPassed ||
+                  !me.user.reviewPassed ||
                     (me.user.verificationStatus || me.user.approvalStatus) !==
                       "Approved" ? (
                     <Verification />
@@ -212,7 +203,7 @@ function App() {
                 )
               }
             />
-            {["patient", "doctor", "lab", "hospital", "ngo"].flatMap((r) =>
+            {["patient"].flatMap((r) =>
               ["register", "login"].map((mode) => (
                 <Route
                   key={r + mode}
@@ -225,14 +216,9 @@ function App() {
               "book-appointment": "doctors",
               "book-test": "labs",
               orphanage: "community",
-              "hospital-registration-form": "register?role=hospital",
               "hospicare-login": "login",
               "hospicare-register": "register",
               "patient-panel": "dashboard",
-              "doctor-dashboard": "dashboard",
-              "hospital-panel": "dashboard",
-              "lab-panel": "dashboard",
-              admin: "login?role=admin",
             }).map(([p, to]) => (
               <Route
                 key={p}
@@ -251,19 +237,17 @@ function App() {
           </Routes>
         )}
       </main>
-      <footer>
+      {!authPage && <footer>
         <div className="wrap">
           <div className="bar">
             <Logo />
             {links}
-            <Link to="/register?role=doctor">Join as provider</Link>
           </div>
           <div className="bar small">
             <span>© 2026 HospiCare · Appointment management</span>
-            <a href="/admin/">Administrator sign in</a>
           </div>
         </div>
-      </footer>
+      </footer>}
     </Context.Provider>
   );
 }

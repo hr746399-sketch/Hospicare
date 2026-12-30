@@ -7,11 +7,12 @@ async function sample(i) {
 import test from "node:test";
 import assert from "node:assert/strict";
 const base = "http://127.0.0.1:5000/api/";
-function client() {
+function client(role = "patient") {
+  const prefix = role === "patient" ? "" : role === "admin" ? "admin/" : "provider/";
   let cookie = "";
   return async (route, b, method = b ? "POST" : "GET", code = 200) => {
     const file = b instanceof FormData;
-    const res = await fetch(base + route, {
+    const res = await fetch(base + prefix + route, {
       method,
       headers: {
         cookie,
@@ -34,7 +35,7 @@ function client() {
   };
 }
 const login = async (role) => {
-  const request = client();
+  const request = client(role);
   await request("login", {
     role,
     email: role + "@example.test",
@@ -109,7 +110,7 @@ test(
     const ngo = d.ngo.find((x) => x.city === "Delhi");
     assert.equal(ngo.password, undefined);
     await p("messages", { id: ngo._id, message: "Demo volunteer interest" });
-    const n = client();
+    const n = client("ngo");
     await n("login", {
       role: "ngo",
       email: ngo.email,
@@ -151,7 +152,7 @@ test(
     const d = await guest("directory");
     const h = d.hospital.find((h) => h.city === "Delhi");
     for (const role of ["patient", "doctor", "hospital", "lab", "ngo"]) {
-      const request = client(),
+      const request = client(role),
         email = role + Date.now() + "@example.test",
         password = "Example1234!";
       const info = {
@@ -236,3 +237,36 @@ test(
     }
   },
 );
+
+test("Isolated portal sign-in and public galleries", {skip:process.env.HC_TEST!=="demo"},async()=>{
+  const guest=client(), portal=client("doctor");
+  await guest("login",{role:"doctor"},"POST",403);
+  await guest("register",{role:"hospital"},"POST",403);
+  await portal("login",{role:"patient"},"POST",403);
+  const patient=await login("patient"), doctor=await login("doctor");
+  await patient("gallery",{},"POST",403);
+  await doctor("gallery",{},"POST",403);
+  const {readFile}=await import("node:fs/promises");
+  const bytes=await readFile("Client-Side/public/doctor-01.webp");
+  const other=await login("hospital");
+  for(const role of ["ngo","lab","hospital"]){
+    const owner=client(role);
+    await owner("login",{role,email:(role==="ngo"?"help0":role)+"@example.test",password:"DemoCare!2026"});
+    const id=(await owner("me")).user._id;
+    const list=async()=> (await guest("directory"))[role].find(x=>x._id===id).gallery;
+    const files=[];
+    for(let i=0;i<2;i++){
+      const f=new FormData(); f.append("file",new Blob([bytes]),"demo.webp");
+      files.push((await owner("gallery",f,"POST",201)).file);
+    }
+    assert.deepEqual(await list(),files);
+    for(const file of files){
+      const url="gallery/"+role+"/"+id+"/"+file;
+      assert.ok((await guest(url)).startsWith("RIFF"));
+      if(role!=="hospital")await other("gallery/"+file,undefined,"DELETE",404);
+      await owner("gallery/"+file,undefined,"DELETE");
+      await guest(url,undefined,"GET",404);
+    }
+    assert.deepEqual(await list(),[]);
+  }
+});

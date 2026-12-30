@@ -41,7 +41,7 @@ export function Review({ x, role, act }) {
               <a
                 key={label}
                 href={
-                  "/api/evidence/" +
+                  "/api/admin/evidence/" +
                   role +
                   "/" +
                   x._id +

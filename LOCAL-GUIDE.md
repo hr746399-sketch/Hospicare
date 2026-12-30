@@ -21,11 +21,11 @@ The example configuration uses the dedicated hospicare_connected database. Never
 - New account at http://127.0.0.1:5000/register
 - New admin setup on a fresh non-demo database at http://127.0.0.1:5000/admin/register
 
-Use separate browser profiles for simultaneous roles. Logging in to another role in the same browser profile switches the active session for both apps.
+Patient, admin and provider sessions are independent. Use separate browser profiles to sign in to multiple provider accounts simultaneously.
 
 ## Demo credentials
 
-Use **DemoCare!2026** for the following accounts. Select the correct account type before signing in.
+Use **DemoCare!2026** for the following accounts. Doctors, hospitals, labs and NGOs sign in at /provider/login. Patients use /login.
 
 | Account | Email |
 | --- | --- |

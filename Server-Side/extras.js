@@ -35,7 +35,7 @@ export function extras(api, { gate, limited, check, signIn }) {
     api.get("/google", limited, (req, res) => {
       const role = req.query.role;
       check(typeof role === "string" && Object.hasOwn(accounts, role));
-      const state = randomBytes(32).toString("hex");
+      const state = req.portal + "." + randomBytes(32).toString("hex");
       req.session.oauth = { role, state, expiry: Date.now() + 300000 };
       res.redirect(
         client.generateAuthUrl({
@@ -46,6 +46,7 @@ export function extras(api, { gate, limited, check, signIn }) {
       );
     });
     api.get("/google/callback", limited, async (req, res) => {
+      const prefix = req.portal === "patient" ? "" : "/" + req.portal;
       const { role, state, expiry } = req.session.oauth || {};
       delete req.session.oauth;
       try {
@@ -66,9 +67,9 @@ export function extras(api, { gate, limited, check, signIn }) {
         });
         check(user && (!user.googleId || user.googleId === p.sub));
         await signIn(req, role, user);
-        res.redirect(role === "admin" ? "/admin/dashboard" : "/dashboard");
+        res.redirect(prefix + "/dashboard");
       } catch {
-        res.redirect("/login?googleError=1");
+        res.redirect(prefix + "/login?googleError=1&role=" + encodeURIComponent(role || ""));
       }
     });
   }

@@ -1,3 +1,4 @@
+import { gallery } from "./gallery.js";
 import { readablePdf } from "./pdf.js";
 import { verification } from "./verification.js";
 import { extras, googleEnabled } from "./extras.js";
@@ -39,17 +40,20 @@ if (
     process.env.SESSION_SECRET.length < 32)
 )
   throw Error("Set MONGO_URI and a strong SESSION_SECRET");
-let sessionMiddleware;
+const portals = {patient:["patient"], provider:["doctor","hospital","lab","ngo"], admin:["admin"]};
+const sessions = {};
+const cookieName = portal => portal === "patient" ? "hc.sid" : "hc." + portal;
 export async function initialize(){
 await connect();
 if (prod && (await accounts.admin.exists({ email: "admin@example.test" })))
   throw Error("Use a fresh production database without demo accounts");
-  sessionMiddleware = session({
-    name: "hc.sid",
+  const store = MongoStore.create({ client: mongoose.connection.getClient() });
+  for (const portal of Object.keys(portals)) sessions[portal] = session({
+    name: cookieName(portal),
     secret: process.env.SESSION_SECRET || randomBytes(48).toString("hex"),
     resave: false,
     saveUninitialized: false,
-    store: MongoStore.create({ client: mongoose.connection.getClient() }),
+    store,
     cookie: { secure: prod, httpOnly: true, sameSite: "lax", maxAge: 86400000 },
   });
 }
@@ -61,7 +65,17 @@ app.use(
     contentSecurityPolicy: prod ? undefined : false,
   }),
 );
-app.use("/api", api);
+for (const portal of ["provider", "admin", "patient"]) {
+  app.use(portal === "patient" ? "/api" : "/api/" + portal, (req,res,next) => {
+    req.portal = portal;
+    // All OAuth flows use the same registered callback URL.
+    if (req.path === "/google/callback") {
+      const key = String(req.query.state).split(".")[0];
+      if (Object.hasOwn(portals,key)) req.portal = key;
+    }
+    next();
+  }, api);
+}
 api.use(
   (req, res, next) => {
     res.set("Cache-Control", "no-store");
@@ -70,8 +84,16 @@ api.use(
     next();
   },
   express.json({ limit: "100kb" }),
-  (req,res,next)=>sessionMiddleware(req,res,next),
+  (req,res,next)=>sessions[req.portal](req,res,next),
 );
+api.post(["/login","/register","/forgot","/reset"], (req,res,next) => {
+  check(portals[req.portal].includes(req.body?.role), "Invalid account type.");
+  next();
+});
+api.get("/google", (req,res,next) => {
+  check(portals[req.portal].includes(req.query.role), "Invalid account type.");
+  next();
+});
 api.get("/health",(req,res)=>res.json({ok:true,database:mongoose.connection.readyState===1}))
 function check(ok, message = "Access denied", status = 403) {
   if (!ok) throw Object.assign(new Error(message), { status });
@@ -135,7 +157,7 @@ function model(role) {
 function gate(...roles) {
   return async (req, res, next) => {
     const { role, userId: id, version } = req.session;
-    check(id, "Please sign in again.", 401);
+    check(id && portals[req.portal].includes(role), "Please sign in again.", 401);
     check(!roles.length || roles.includes(role));
     const u = await model(role).findById(id).select(safe);
     check(
@@ -280,8 +302,9 @@ async function signIn(req, role, u) {
   });
 }
 extras(api, { gate, limited, check, signIn });
+gallery(api, { gate, check });
 api.post("/logout", (req, res) =>
-  req.session.destroy(() => res.clearCookie("hc.sid",{secure:prod,httpOnly:true,sameSite:"lax"}).json({ ok: true })),
+  req.session.destroy(() => res.clearCookie(cookieName(req.portal),{secure:prod,httpOnly:true,sameSite:"lax"}).json({ ok: true })),
 );
 api.get("/me", gate(), (req, res) =>
   res.json({ role: req.role, user: req.user }),
@@ -439,7 +462,7 @@ const approved = {
   disabled: { $ne: true },
 };
 const hospitalFields =
-  "hospitalName hospitalImage latitude longitude city state address services hospitalType phoneNumber";
+  "hospitalName hospitalImage gallery latitude longitude city state address services hospitalType phoneNumber";
 const doctorFields =
   "name speciality experience consultationFee hospitalId qualification about doctorImage availableSlots";
 api.put("/preferences", gate("patient"), async ({ user, body }, res) => {
@@ -472,7 +495,7 @@ api.get("/directory", async (req, res) => {
   );
   const lab = await Lab.find(
     approved,
-    "labName address city state testsAvailable phoneNumber labImage",
+    "labName address city state testsAvailable phoneNumber labImage gallery",
   );
   res.json({
     googleEnabled,
@@ -481,7 +504,7 @@ api.get("/directory", async (req, res) => {
     lab,
     ngo: await entities.ngo.find(
       approved,
-      "name city address phone email about",
+      "name city address phone email about gallery",
     ),
     notices: await Notice.find().sort("-createdAt").limit(10),
   });

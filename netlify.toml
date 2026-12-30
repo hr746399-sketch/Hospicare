@@ -27,6 +27,16 @@
   status = 200
 
 [[redirects]]
+  from = "/provider"
+  to = "/provider/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/provider/*"
+  to = "/provider/index.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

@@ -219,19 +219,7 @@ export function Directory({ role }) {
   if (sort === "years") items.sort((a, b) => b.experience - a.experience);
   return (
     <div className="wrap page">
-      <Title
-        to={me ? null : "/register?role=" + role}
-        action={
-          role === "ngo"
-            ? "List an NGO"
-            : "Register as " +
-              (role === "lab"
-                ? "a lab"
-                : role === "doctor"
-                  ? "a doctor"
-                  : "a hospital")
-        }
-      >
+      <Title>
         {labels[role]}
       </Title>
       <SearchBar key={params.toString()} role={role} initial={filters} />
@@ -363,6 +351,7 @@ function PatientOnly({ children }) {
     <p>Use a patient account for this service.</p>
   );
 }
+import { Gallery } from "./Gallery";
 export function Details() {
   const { role, item: p, hospital, id } = useItem(),
     { data, paths, show, nav } = useApp();
@@ -425,6 +414,7 @@ export function Details() {
           )}
         </div>
       </div>
+      <Gallery key={id} role={role} item={p} />
       {role === "hospital" && (
         <>
           <Title>Doctors at this hospital</Title>
@@ -468,11 +458,11 @@ export function Book() {
     };
   }, [date, role, id, reload]);
   if (!p || !["doctor", "lab"].includes(role))
-    return <Empty>Provider unavailable.</Empty>;
+    return <Empty>Listing unavailable.</Empty>;
   const replace = params.get("replace");
   return (
     <div className="wrap page narrow">
-      <Link to={"/details/" + role + "/" + id}>← Provider details</Link>
+      <Link to={"/details/" + role + "/" + id}>← View details</Link>
       <Title>{replace ? "Reschedule visit" : "Book a visit"}</Title>
       <section className="card pad">
         <h3>{p[names[role]]}</h3>
@@ -549,7 +539,7 @@ export function Book() {
               />
             )}
             <small>
-              Your provider will confirm this request. Check My account for
+              Your request is awaiting confirmation. Check My account for
               updates.
             </small>
           </Form>

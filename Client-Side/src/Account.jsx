@@ -1,21 +1,18 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { api, useApp, Field, Form } from "./shared";
+import { apiRoot, api, useApp, Field, Form } from "./shared";
 export function Account({ mode }) {
   const [params, set] = useSearchParams(),
-    { data, refresh, nav, show, admin } = useApp();
-  const r = admin
-      ? "admin"
-      : ["patient", "doctor", "hospital", "lab", "ngo"].includes(
-            params.get("role"),
-          )
-        ? params.get("role")
-        : "patient",
+    { data, refresh, nav, show, admin, provider } = useApp();
+  const roles = ["doctor","hospital","lab","ngo"];
+  const r = admin ? "admin" : provider ?
+    (roles.includes(params.get("role")) ? params.get("role") : "doctor") : "patient",
     reg = mode === "register",
     login = mode === "login";
-  const next = params.get("next");
+  const next = r === "patient" && params.get("next");
   const query =
     "?" + new URLSearchParams({ role: r, ...(next ? { next } : {}) });
   const submit = async (b) => {
+    b.role = r;
     if (mode === "forgot") {
       await api("forgot", b);
       show("If registered, check your email for the code.");
@@ -41,8 +38,8 @@ export function Account({ mode }) {
         <h2>
           {
             {
-              register: "Create account",
-              login: "Welcome back",
+              register: provider ? "Provider registration" : admin ? "Create admin account" : "Create patient account",
+              login: provider ? "Provider sign in" : admin ? "Admin sign in" : "Patient sign in",
               forgot: "Recover account",
               reset: "Reset password",
             }[mode]
@@ -56,7 +53,7 @@ export function Account({ mode }) {
         )}
         {login && data.googleEnabled && (
           <p>
-            <a className="btn outline" href={"/api/google?role=" + r}>
+            <a className="btn outline" href={apiRoot + "google?role=" + r}>
               Continue with Google
             </a>
           </p>
@@ -72,19 +69,9 @@ export function Account({ mode }) {
           }
           submit={submit}
         >
-          <Field
-            name="role"
-            label="Account type"
-            options={(admin
-              ? ["admin"]
-              : ["patient", "doctor", "hospital", "lab", "ngo"]
-            ).map((v) => [
-              v,
-              v === "ngo" ? "NGO listing" : v[0].toUpperCase() + v.slice(1),
-            ])}
-            value={r}
-            onChange={(e) => set({ role: e.target.value })}
-          />
+          {provider && <Field name="role" label="Account type"
+            options={roles.map(v => [v, v === "ngo" ? "NGO" : v[0].toUpperCase()+v.slice(1)])}
+            value={r} onChange={e => set({ role: e.target.value })} />}
           {reg && (
             <>
               <Field

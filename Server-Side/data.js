@@ -49,6 +49,8 @@ export const accounts = {
   lab: Lab,
   admin: Admin,
 };
+for (const role of ["hospital", "lab", "ngo"])
+  accounts[role].schema.add({ gallery: { type: [String], default: [] } });
 export const names = {
   patient: "fullName",
   doctor: "name",

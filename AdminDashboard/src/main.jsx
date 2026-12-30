@@ -59,6 +59,7 @@ function Admin() {
             <img src="/admin/hospicare_logo.jpg" width="132" alt="HospiCare" />
           </a>
           <strong>Administration</strong>
+          {me?.role === "admin" && <a href="/provider/" target="_blank" rel="noopener">Provider portal ↗</a>}
           <a href="/">Patient site</a>
         </div>
       </header>

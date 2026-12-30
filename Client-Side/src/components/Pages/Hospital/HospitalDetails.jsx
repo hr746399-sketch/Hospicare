@@ -1,6 +1,7 @@
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useApp, Empty, Title } from "../../../shared";
 import { Portrait } from "../../../Explore";
+import { Gallery } from "../../../Gallery";
 import BookFeature from "./BookFeature";
 export default function HospitalDetail() {
   const { id } = useParams(),
@@ -46,6 +47,7 @@ export default function HospitalDetail() {
           </div>
         </div>
       </div>
+      <Gallery key={id} role="hospital" item={hospi} />
       <Title>Book at {hospi.hospitalName}</Title>
       <BookFeature
         key={id}

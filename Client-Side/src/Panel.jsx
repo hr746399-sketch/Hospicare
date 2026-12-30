@@ -1,3 +1,4 @@
+import { GalleryManager } from "./Gallery";
 import Analytics from "./Analytics";
 import { Care } from "./Care";
 import { calendar } from "./calendar";
@@ -5,7 +6,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import { CalendarDays, RefreshCw, Download, LogOut } from "lucide-react";
 import {
-  api,
+  apiRoot, api,
   Field,
   Form,
   Empty,
@@ -29,6 +30,7 @@ const tabs = {
   ngo: "NGOs",
   community: "Community requests",
   notices: "Notifications",
+  gallery: "Photo gallery",
   profile: "Profile & settings",
 };
 const plural = {
@@ -154,6 +156,7 @@ export function Panel() {
     ...(["admin", "doctor", "hospital", "lab"].includes(r)
       ? ["analytics"]
       : []),
+    ...(["hospital","ngo","lab"].includes(r) ? ["gallery"] : []),
     "notices",
     "profile",
   ];
@@ -352,11 +355,12 @@ export function Panel() {
                       }
                     </h3>
                     <p>{x.remarks}</p>
-                    <a href={"/api/reports/" + x._id}>Download report</a>
+                    <a href={apiRoot + "reports/" + x._id}>Download report</a>
                   </article>
                 ))}
               </>
             )}
+            {tab === "gallery" && links.includes(tab) && <GalleryManager />}
             {tab === "profile" && <Profile save={save} />}
             {tab === "notices" && (
               <>
@@ -603,7 +607,7 @@ function Visits({ items, act, save, summary }) {
             className="outline"
             onClick={() =>
               download([
-                ["Date", "Time", "Patient", "Provider", "Status", "Fee"],
+                ["Date", "Time", "Patient", "Doctor or lab", "Status", "Fee"],
                 ...list.map((x) => [
                   x.appointmentDate,
                   x.appointmentTime,

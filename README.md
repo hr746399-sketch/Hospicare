@@ -1,6 +1,6 @@
 # HospiCare · Netlify deployment
 
-One project runs both React sites and the Express API. Netlify serves the patient and provider site at /, admin at /admin/, and a serverless function under /api/. MongoDB Atlas is a separate persistent service for accounts, sessions, bookings, verification files, photos and reports. The function never needs a permanent local drive.
+One project runs three React sites and the Express API. Netlify serves patients at /, providers at /provider/, admin at /admin/, and a serverless function under /api/. MongoDB Atlas is a separate persistent service for accounts, sessions, bookings, verification files, photos and reports. The function never needs a permanent local drive.
 
 ## 1. Prepare a new database
 
@@ -11,7 +11,7 @@ Do not use the seeded demo database online. The backend refuses a production dat
 ## 2. Import the source
 
 1. Extract the ZIP. Open the folder that directly contains netlify.toml and package.json.
-2. Create a private GitHub repository. Add the contents of that folder at repository root, including netlify, scripts, Server-Side, Client-Side and AdminDashboard. Never upload an actual .env, the older RAR, node_modules or private uploads.
+2. Create a private GitHub repository. Add the contents of that folder at repository root, including netlify, scripts, Server-Side, Client-Side, ProviderDashboard and AdminDashboard. Never upload an actual .env, the older RAR, node_modules or private uploads.
 3. In Netlify, add a project by importing the GitHub repository. Leave base directory blank. The settings below are already in netlify.toml. Use Git-based builds so native Sharp dependencies are installed in the hosted Linux environment. Dragging a static dist folder into Netlify would omit the API.
 4. Add the environment values below before deployment or redeploy after setting them. Use only the production context for live secrets. Keep preview builds isolated from live data.
 
@@ -65,14 +65,14 @@ Replace YOUR-SITE with the domain Netlify assigns. Complete these checks before 
 
 1. Visit https://YOUR-SITE.netlify.app/api/health and check that ok and database are true. A 503 means the function needs its environment values or database connectivity checked. Inspect Netlify function logs without posting secrets or private information.
 2. Visit https://YOUR-SITE.netlify.app/admin/register and create the first admin with ADMIN_SETUP_SECRET. Remove that variable from Netlify and redeploy. Keep SESSION_SECRET stable. Use /admin/login for subsequent sign-ins.
-3. Use /register in another browser profile. Test sign-up, email delivery and a fictional document. Review it at /admin/. New data starts empty. Approve a hospital first, then register a doctor, confirm affiliation from that hospital's dashboard, review the doctor as admin, and configure weekly hours.
+3. Use /register in another browser profile. Test sign-up, email delivery and a fictional document. Review it at /admin/. New data starts empty. Use /provider/register for organizations and doctors. Approve a hospital first, then register a doctor, confirm affiliation from that hospital's dashboard, review the doctor as admin, and configure weekly hours.
 4. Verify that a patient can book and cancel a slot. Check /admin/dashboard and /dashboard/visits after a full browser refresh. Check a sample PDF after a redeploy. See LOCAL-GUIDE.md for the role walkthrough.
 
 ## Limits and readiness
 
 Verification files are limited to 1,200 KB per item, up to three per submission. Reports and listing photos are limited to 4 MB each. These limits leave space for binary encoding and request overhead. Existing files from the earlier disk-backed build require a planned migration. The old import utility is for a staging copy of the original project only.
 
-The project has been tested locally with a packaged Netlify Function and disposable MongoDB. A live Netlify deployment, Atlas connectivity, Gmail delivery and Google sign-in still require owner setup and verification. Before using real medical data, review your hosting arrangements, encryption, access and retention policies, malware scanning, distributed rate limits, backups, audit requirements and provider verification with appropriate specialists. Administrator review is manual. No external licence registry is connected.
+The project has been tested locally with an Express server and disposable MongoDB. A live Netlify deployment, Atlas connectivity, Gmail delivery and Google sign-in still require owner setup and verification. Before using real medical data, review your hosting arrangements, encryption, access and retention policies, malware scanning, distributed rate limits, backups, audit requirements and provider verification with appropriate specialists. Administrator review is manual. No external licence registry is connected.
 
 References
   

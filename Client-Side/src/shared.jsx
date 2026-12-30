@@ -13,12 +13,13 @@ import {
 } from "lucide-react";
 export const Context = createContext(null);
 export const useApp = () => useContext(Context);
+export const apiRoot = import.meta.env.BASE_URL === "/" ? "/api/" : "/api" + import.meta.env.BASE_URL;
 export async function api(route, body, method) {
   const file = body instanceof FormData;
   if(file)for(const item of body.values()){
     if(item instanceof File && item.size>(route==="verification"?1200*1024:4*1024*1024))throw Error(route==="verification"?"Use a file under 1,200 KB for each proof.":"Upload a file up to 4 MB.")
   }
-  const res = await fetch("/api/" + route, {
+  const res = await fetch(apiRoot + route, {
     method: method || (body ? "POST" : "GET"),
     headers: {
       "X-HospiCare": "1",
