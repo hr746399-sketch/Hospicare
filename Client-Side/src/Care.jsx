@@ -105,7 +105,7 @@ export function Care() {
       {items.length ? (
         <Cards
           role={role}
-          items={items.slice(0, 3)}
+          items={items}
           speciality={clinical ? speciality : ""}
         />
       ) : (

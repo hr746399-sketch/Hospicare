@@ -1,3 +1,4 @@
+import CardSlider from "../../CardSlider";
 import { Link } from "react-router-dom";
 import Header from "./Sections/Header";
 import FindPage from "./Sections/FindPage";
@@ -19,25 +20,22 @@ export default function Home() {
       <Header />
       <div className="wrap legacy">
         <FindPage />
-        <Title to="/doctors">Browse by speciality</Title>
-        <div className="specials">
-          {[...new Set(data.doctor.map((x) => x.speciality))]
-            .slice(0, 8)
-            .map((s, i) => {
-              const Icon = specials.find((x) => x[0] === s)?.[1] || Stethoscope;
-              return (
-                <Link
-                  key={s}
-                  to={"/doctors?speciality=" + encodeURIComponent(s)}
-                >
-                  <span className={"icon c" + i}>
-                    <Icon />
-                  </span>
-                  {s}
-                </Link>
-              );
-            })}
-        </div>
+        {data.doctor.length > 0 && (
+          <Title to="/doctors">Browse by speciality</Title>
+        )}
+        <CardSlider className="specials" label="Specialities">
+          {[...new Set(data.doctor.map((x) => x.speciality))].map((s, i) => {
+            const Icon = specials.find((x) => x[0] === s)?.[1] || Stethoscope;
+            return (
+              <Link key={s} to={"/doctors?speciality=" + encodeURIComponent(s)}>
+                <span className={"icon c" + (i % 8)}>
+                  <Icon />
+                </span>
+                {s}
+              </Link>
+            );
+          })}
+        </CardSlider>
         {["hospital", "lab", "ngo", "doctor"].map(
           (r) =>
             data[r].length > 0 && (
@@ -52,7 +50,7 @@ export default function Home() {
                     }[r]
                   }
                 </Title>
-                <Cards role={r} items={data[r].slice(0, 3)} />
+                <Cards role={r} items={data[r]} />
               </section>
             ),
         )}

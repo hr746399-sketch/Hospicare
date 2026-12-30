@@ -1,0 +1,144 @@
+.hc-slider {
+  min-width: 0;
+  max-width: 100%;
+  container-type: inline-size;
+}
+.hc-slider .hc-track {
+  --cols: 3;
+  --gap: 20px;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: calc((100% + var(--gap)) / var(--cols) - var(--gap));
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 9px 0 15px;
+}
+.hc-slider .hc-track::-webkit-scrollbar {
+  display: none;
+}
+.hc-slider .hc-track.specials {
+  --cols: 6;
+  --gap: 12px;
+}
+.hc-track > * {
+  scroll-snap-align: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hc-slider :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+.hc-slider .hc-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.hc-slider .hc-controls button {
+  padding: 0;
+  min-height: 40px;
+  width: 40px;
+  background: white;
+  color: var(--blue);
+  border-radius: 50%;
+  border: 1px solid #d2e3fc;
+}
+.hc-slider .hc-controls > button:hover:enabled {
+  background: var(--blue);
+  color: white;
+}
+.hc-slider .hc-controls > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.hc-controls span {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hc-slider .hc-dots {
+  display: flex;
+  align-items: center;
+}
+.hc-slider .hc-dots button {
+  width: 24px;
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+}
+.hc-slider .hc-dots button:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #bdcde3;
+  border-radius: 20px;
+  transition: width 0.2s;
+}
+.hc-slider .hc-dots button[aria-current]:before {
+  background: var(--blue);
+  width: 22px;
+}
+.hc-slider .hc-dots button:hover:before {
+  background: var(--blue);
+}
+@container (max-width:920px) {
+  .hc-slider .hc-track {
+    --cols: 2;
+    --gap: 16px;
+  }
+  .hc-slider .hc-track.specials {
+    --cols: 4;
+  }
+}
+@container (max-width:590px) {
+  .hc-slider .hc-track {
+    --cols: 1;
+    --gap: 12px;
+  }
+  .hc-slider .hc-track.specials {
+    --cols: 3;
+  }
+  .hc-slider .hc-track.specials a {
+    font-size: 12px;
+  }
+  .hc-slider .hc-controls {
+    gap: 6px;
+  }
+  .hc-slider .hc-controls > button {
+    width: 44px;
+    height: 44px;
+  }
+  .hc-slider .find-card {
+    height: 196px;
+  }
+  .hc-slider .find-card h3 {
+    font-size: 21px;
+  }
+}
+@container (max-width:365px) {
+  .hc-slider .hc-dots {
+    display: none;
+  }
+  .hc-slider .hc-controls {
+    gap: 22px;
+  }
+  .hc-slider .hc-track.specials {
+    --cols: 2;
+  }
+}
+@media print {
+  .hc-slider .hc-controls {
+    display: none;
+  }
+  .hc-slider .hc-track {
+    display: block;
+    overflow: visible;
+  }
+}

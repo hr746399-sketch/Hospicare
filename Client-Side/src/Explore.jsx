@@ -1,3 +1,4 @@
+import CardSlider from "./CardSlider";
 import { NearMe, distance } from "./components/Home/Sections/Header";
 import { useState, useEffect } from "react";
 import {
@@ -115,64 +116,62 @@ export function Portrait({ role, item }) {
     </div>
   );
 }
-export function Cards({ role, items, speciality = "" }) {
+export function Cards({ role, items, speciality = "", grid = false }) {
   const { data } = useApp();
-  return (
-    <div className="grid">
-      {items.map((p) => {
-        const h = data.hospital.find((x) => x._id === p.hospitalId) || p;
-        return (
-          <Link
-            className={"card listing " + role}
-            key={p._id}
-            to={
-              (role === "hospital"
-                ? "/hospitalDetails/"
-                : "/details/" + role + "/") +
-              p._id +
-              (speciality
-                ? "?speciality=" + encodeURIComponent(speciality)
-                : "")
-            }
-          >
-            <Portrait role={role} item={p} />
-            <div className="content">
-              <small>{p.speciality || p.hospitalType || labels[role]}</small>
-              <h3>{p[names[role]]}</h3>
-              <p>
-                <MapPin size={16} />
-                {role === "doctor" ? h.hospitalName + ", " : ""}
-                {h.city}
-                {p.distance != null
-                  ? " · " + p.distance.toFixed(1) + " km"
-                  : ""}
-              </p>
-              <p>
-                {role === "doctor"
-                  ? p.experience + " years of experience"
-                  : role === "lab"
-                    ? p.testsAvailable.join(" · ")
-                    : p.about || p.services || p.address}
-              </p>
-              <div className="split">
-                <b>
-                  {role === "doctor"
-                    ? "₹" + p.consultationFee + " / visit"
-                    : "View details"}
-                </b>
-                <span className="textlink">
-                  {role === "doctor" ? "View slots" : ""}
-                  <ArrowRight size={18} />
-                </span>
-              </div>
-            </div>
-          </Link>
-        );
-      })}
-    </div>
+  const cards = items.map((p) => {
+    const h = data.hospital.find((x) => x._id === p.hospitalId) || p;
+    return (
+      <Link
+        className={"card listing " + role}
+        key={p._id}
+        to={
+          (role === "hospital"
+            ? "/hospitalDetails/"
+            : "/details/" + role + "/") +
+          p._id +
+          (speciality ? "?speciality=" + encodeURIComponent(speciality) : "")
+        }
+      >
+        <Portrait role={role} item={p} />
+        <div className="content">
+          <small>{p.speciality || p.hospitalType || labels[role]}</small>
+          <h3>{p[names[role]]}</h3>
+          <p>
+            <MapPin size={16} />
+            {role === "doctor" ? h.hospitalName + ", " : ""}
+            {h.city}
+            {p.distance != null ? " · " + p.distance.toFixed(1) + " km" : ""}
+          </p>
+          <p>
+            {role === "doctor"
+              ? p.experience + " years of experience"
+              : role === "lab"
+                ? p.testsAvailable.join(" · ")
+                : p.about || p.services || p.address}
+          </p>
+          <div className="split">
+            <b>
+              {role === "doctor"
+                ? "₹" + p.consultationFee + " / visit"
+                : "View details"}
+            </b>
+            <span className="textlink">
+              {role === "doctor" ? "View slots" : ""}
+              <ArrowRight size={18} />
+            </span>
+          </div>
+        </div>
+      </Link>
+    );
+  });
+  return grid ? (
+    <div className="grid">{cards}</div>
+  ) : (
+    <CardSlider label={labels[role]}>{cards}</CardSlider>
   );
 }
 export function Directory({ role }) {
+  const [grid, setGrid] = useState(false);
   const { data, paths, refresh, me, position, setPosition } = useApp(),
     [params, set] = useSearchParams();
   const filters = Object.fromEntries(params);
@@ -301,12 +300,21 @@ export function Directory({ role }) {
         <Link onClick={() => setPosition(null)} to={paths[role]}>
           Clear filters
         </Link>
+        {items.length > 1 && (
+          <button
+            type="button"
+            className="outline"
+            onClick={() => setGrid(!grid)}
+          >
+            {grid ? "Slider view" : "Grid view"}
+          </button>
+        )}
         <button className="plain" aria-label="Refresh" onClick={refresh}>
           <RefreshCw size={18} />
         </button>
       </div>
       {items.length ? (
-        <Cards role={role} speciality={speciality} items={items} />
+        <Cards role={role} speciality={speciality} items={items} grid={grid} />
       ) : (
         <Empty>
           No matches found. Try another city or{" "}
