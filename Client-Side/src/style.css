@@ -1340,9 +1340,3 @@ footer {
 .cityHero .ambulance-img {
   animation-delay: -6s;
 }
-.hc-avatar {display:inline-grid;place-items:center;object-fit:cover;border-radius:50%;background:#e3f1ff;color:#084c98;font-weight:700;flex:none;vertical-align:middle}
-aside > .hc-avatar {display:grid;margin-bottom:10px}
-.photo-heading {display:flex;align-items:center;gap:16px}
-.photo-heading small {display:block;margin-top:4px}
-.photo-editor {margin-bottom:18px;min-width:0}
-.photo-editor label,.photo-editor input {min-width:0;max-width:100%}

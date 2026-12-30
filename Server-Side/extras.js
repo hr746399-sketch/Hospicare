@@ -68,39 +68,10 @@ export function extras(api, { gate, limited, check, signIn }) {
         await signIn(req, role, user);
         res.redirect(role === "admin" ? "/admin/dashboard" : "/dashboard");
       } catch {
-        const path = role === "admin" ? "/admin/login" : role && role !== "patient" ? "/provider/login" : "/login";
-        res.redirect(path + "?googleError=1&role=" + encodeURIComponent(role || "patient"));
+        res.redirect("/login?googleError=1");
       }
     });
   }
-  api.get("/avatar", gate(), async (req, res) => {
-    const file = req.user.get("avatarFile");
-    check(photoPattern.test(file) && req.query.v === file, "Photo unavailable", 404);
-    await sendFile(res, file);
-  });
-  api.post("/avatar", gate(),
-    multer({ limits: { fileSize: 4 * 1024 * 1024, files: 1 } }).single("file"),
-    async (req, res) => {
-      let file;
-      try {
-        file = await storePhoto(req.file.buffer);
-      } catch {
-        check(false, "Choose a JPG, PNG or WebP up to 4 MB and 20 megapixels.", 400);
-      }
-      let previous;
-      try {
-        previous = await accounts[req.role].findByIdAndUpdate(
-          req.user.id, { $set: { avatarFile: file } }, { returnDocument: "before" }
-        );
-        check(previous, "Account unavailable", 404);
-      } catch (error) {
-        await removeFile(file).catch(() => {});
-        throw error;
-      }
-      if (photoPattern.test(previous.get("avatarFile")))
-        await removeFile(previous.get("avatarFile")).catch(() => {});
-      res.json({ ok: true });
-    });
   api.post(
     "/photo",
     gate("doctor", "hospital", "lab"),

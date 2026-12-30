@@ -236,29 +236,3 @@ test(
     }
   },
 );
-
-test("Private profile images for all account types", {skip: process.env.HC_TEST !== "demo"}, async () => {
-  const {readFile} = await import("node:fs/promises");
-  const image = await readFile("Client-Side/public/doctor-01.webp");
-  const guest = client();
-  await guest("avatar", undefined, "GET", 401);
-  let other;
-  for (const role of ["patient","doctor","lab","hospital","ngo","admin"]) {
-    const owner = client();
-    await owner("login", {role, email:(role==="ngo"?"help0":role)+"@example.test",password:"DemoCare!2026"});
-    let old;
-    for (let i=0;i<2;i++) {
-      const form = new FormData();
-      form.append("file", new Blob([image],{type:"image/webp"}),"sample.webp");
-      await owner("avatar",form);
-      const file = (await owner("me")).user.avatarFile;
-      assert.match(file,/^[a-f0-9]{48}\.webp$/);
-      const path = "avatar?v="+file;
-      assert.ok((await owner(path)).startsWith("RIFF"));
-      if (other) await other(path,undefined,"GET",404);
-      if (old) await owner(old,undefined,"GET",404);
-      old = path;
-    }
-    other = owner;
-  }
-});

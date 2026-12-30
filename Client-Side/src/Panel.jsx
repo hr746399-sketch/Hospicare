@@ -1,4 +1,3 @@
-import {Avatar, PhotoEditor} from "./Avatar";
 import Analytics from "./Analytics";
 import { Care } from "./Care";
 import { calendar } from "./calendar";
@@ -181,7 +180,6 @@ export function Panel() {
   return (
     <div className="wrap page panel">
       <aside>
-        <Avatar />
         <strong>{u[names[r]]}</strong>
         <small>{r.toUpperCase()} ACCOUNT</small>
         <div>
@@ -803,7 +801,6 @@ function Profile({ save }) {
   );
   return (
     <>
-      <PhotoEditor />
       {["hospital", "lab", "doctor"].includes(r) && (
         <Form
           reset

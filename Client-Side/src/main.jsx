@@ -1,4 +1,3 @@
-import {Avatar} from "./Avatar";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -17,6 +16,7 @@ import {
   ArrowRight,
   HeartPulse,
   LogOut,
+  UserRound,
 } from "lucide-react";
 import { Context, api, names, labels } from "./shared";
 import Home from "./components/Home/Home";
@@ -48,8 +48,6 @@ function App() {
     [error, fail] = useState("");
   const nav = useNavigate(),
     loc = useLocation();
-  const authPage = /^\/(provider\/)?(login|register|forgot|reset)\/?$/i.test(loc.pathname);
-  const legacyProvider = ["doctor","hospital","lab","ngo"].includes(new URLSearchParams(loc.search).get("role"));
   async function refresh() {
     try {
       const [d, m] = await Promise.all([
@@ -115,11 +113,9 @@ function App() {
       <header>
         <div className="wrap bar">
           <Logo />
-          {!authPage && <>
           <nav className={menu ? "open" : ""}>
             <NavLink to="/">Home</NavLink>
             {links}
-            {!me && <Link to="/provider/login">Providers</Link>}
             <Link className="mobile" to="/register">
               Register
             </Link>
@@ -128,7 +124,7 @@ function App() {
             {me ? (
               <>
                 <Link className="btn" to="/dashboard">
-                  <Avatar size={28} />
+                  <UserRound size={17} />
                   My account
                 </Link>
                 <button
@@ -160,7 +156,7 @@ function App() {
             >
               {menu ? <X /> : <Menu />}
             </button>
-          </div></>}
+          </div>
         </div>
       </header>
       {notice && (
@@ -193,12 +189,7 @@ function App() {
               <Route
                 key={mode}
                 path={"/" + mode}
-                element={legacyProvider ? <Navigate replace to={"/provider/" + mode + loc.search} /> : <Account key={mode + loc.search} mode={mode} />}
-              />
-            ))}
-            {["login", "register", "forgot", "reset"].map((mode) => (
-              <Route key={"provider" + mode} path={"/provider/" + mode}
-                element={<Account provider key={"provider" + mode + loc.search} mode={mode} />}
+                element={<Account key={mode + loc.search} mode={mode} />}
               />
             ))}
             <Route
@@ -221,7 +212,6 @@ function App() {
                 )
               }
             />
-            <Route path="/patient-signup" element={<Navigate replace to="/register" />} />
             {["patient", "doctor", "lab", "hospital", "ngo"].flatMap((r) =>
               ["register", "login"].map((mode) => (
                 <Route
@@ -261,19 +251,19 @@ function App() {
           </Routes>
         )}
       </main>
-      {!authPage && <footer>
+      <footer>
         <div className="wrap">
           <div className="bar">
             <Logo />
             {links}
-            <Link to="/provider/register?role=doctor">Join as provider</Link>
+            <Link to="/register?role=doctor">Join as provider</Link>
           </div>
           <div className="bar small">
             <span>© 2026 HospiCare · Appointment management</span>
             <a href="/admin/">Administrator sign in</a>
           </div>
         </div>
-      </footer>}
+      </footer>
     </Context.Provider>
   );
 }

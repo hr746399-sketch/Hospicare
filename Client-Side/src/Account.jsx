@@ -1,24 +1,25 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { api, useApp, Field, Form } from "./shared";
-export function Account({ mode, provider = false }) {
+export function Account({ mode }) {
   const [params, set] = useSearchParams(),
     { data, refresh, nav, show, admin } = useApp();
-  const roles = ["doctor", "hospital", "lab", "ngo"];
-  const r = admin ? "admin" : provider
-    ? (roles.includes(params.get("role")) ? params.get("role") : "doctor")
-    : "patient",
-    prefix = provider ? "/provider" : "",
+  const r = admin
+      ? "admin"
+      : ["patient", "doctor", "hospital", "lab", "ngo"].includes(
+            params.get("role"),
+          )
+        ? params.get("role")
+        : "patient",
     reg = mode === "register",
     login = mode === "login";
   const next = params.get("next");
   const query =
     "?" + new URLSearchParams({ role: r, ...(next ? { next } : {}) });
   const submit = async (b) => {
-    b.role = r;
     if (mode === "forgot") {
       await api("forgot", b);
       show("If registered, check your email for the code.");
-      nav(prefix + "/reset" + query + "&email=" + encodeURIComponent(b.email));
+      nav("/reset" + query + "&email=" + encodeURIComponent(b.email));
       return;
     }
     await api(mode, b);
@@ -32,7 +33,7 @@ export function Account({ mode, provider = false }) {
         ? "Registered. Sign in to continue verification."
         : "Password updated. Please sign in.",
     );
-    nav(prefix + "/login" + query);
+    nav("/login" + query);
   };
   return (
     <div className="wrap page auth">
@@ -40,8 +41,8 @@ export function Account({ mode, provider = false }) {
         <h2>
           {
             {
-              register: r === "patient" ? "Create patient account" : "Create account",
-              login: r === "patient" ? "Patient sign in" : provider ? "Provider sign in" : "Welcome back",
+              register: "Create account",
+              login: "Welcome back",
               forgot: "Recover account",
               reset: "Reset password",
             }[mode]
@@ -50,7 +51,7 @@ export function Account({ mode, provider = false }) {
         {params.has("googleError") && (
           <p role="alert">
             Google sign-in failed. Use a registered Gmail or Workspace account
-            for this account.
+            for the selected role.
           </p>
         )}
         {login && data.googleEnabled && (
@@ -71,13 +72,19 @@ export function Account({ mode, provider = false }) {
           }
           submit={submit}
         >
-          {provider && <Field
+          <Field
             name="role"
             label="Account type"
-            options={roles.map((v) => [v, v === "ngo" ? "NGO" : v[0].toUpperCase() + v.slice(1)])}
+            options={(admin
+              ? ["admin"]
+              : ["patient", "doctor", "hospital", "lab", "ngo"]
+            ).map((v) => [
+              v,
+              v === "ngo" ? "NGO listing" : v[0].toUpperCase() + v.slice(1),
+            ])}
             value={r}
             onChange={(e) => set({ role: e.target.value })}
-          />}
+          />
           {reg && (
             <>
               <Field
@@ -189,11 +196,11 @@ export function Account({ mode, provider = false }) {
         </Form>
         {login && (
           <p>
-            <Link to={prefix + "/forgot" + query}>Forgot password?</Link>
+            <Link to={"/forgot" + query}>Forgot password?</Link>
           </p>
         )}
         <p>
-          <Link to={prefix + (login ? "/register" : "/login") + query}>
+          <Link to={login ? "/register" + query : "/login" + query}>
             {login ? "Create an account" : "Back to sign in"}
           </Link>
         </p>
