@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, Building2, BookOpen, ArrowRight } from "lucide-react";
-import { api, useApp } from "./shared";
+import { api, apiRoot, useApp } from "./shared";
 import "./outreach.css";
 
 export function useCommunityList(path) {
@@ -31,14 +31,23 @@ export function useCommunityList(path) {
   }, [path, revision]);
   return { rows, reload: () => bump((n) => n + 1), error };
 }
-export function BlogCard({ post, org }) {
+export function blogPhoto(post, org, owner = false) {
+  if (post.cover) {
+    const base = owner ? apiRoot : "/api/organisations/" + org + "/";
+    return base + "posts/" + post._id + "/cover/" + post.cover;
+  }
+  return post.photo ? "/api/gallery/ngo/" + org + "/" + post.photo : "";
+}
+export function BlogCard({ post, org, owner = false }) {
+  const src = blogPhoto(post, org, owner);
   const [open, toggle] = useState(false);
   const Icon = post.category === "Facility" ? Building2 : BookOpen;
   return (
     <article className="card oc-post">
-      {post.photo && (
+      {src && (
         <img
-          src={"/api/gallery/ngo/" + org + "/" + post.photo}
+          key={src}
+          src={src}
           loading="lazy"
           alt=""
           onError={(e) => (e.currentTarget.hidden = true)}

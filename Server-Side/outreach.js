@@ -1,3 +1,6 @@
+import multer from "multer";
+import { storePhoto, photoPattern } from "./extras.js";
+import { sendFile, removeFile } from "./files.js";
 import mongoose from "mongoose";
 import { accounts } from "./data.js";
 
@@ -9,6 +12,7 @@ const articles = new mongoose.Schema(
     category: String,
     content: String,
     photo: String,
+    cover: String,
     published: Boolean,
   },
   { timestamps: true },
@@ -55,7 +59,7 @@ export function outreach(api, { gate, field, check, approved, limit }) {
     const org = await organisation(req.params.id);
     const list = await Article.find(
       { ngoId: org._id, published: true },
-      "title category content photo updatedAt",
+      "title category content photo cover updatedAt",
     )
       .sort("-updatedAt")
       .lean();
@@ -69,52 +73,112 @@ export function outreach(api, { gate, field, check, approved, limit }) {
   api.get("/posts", gate("ngo"), async (req, res) =>
     res.json(await Article.find({ ngoId: req.user._id }).sort("-updatedAt")),
   );
-  function post(req) {
-    const b = req.body || {};
+  // Older posts may still refer to a shared listing photo. Only cover files
+  // created by this uploader belong to a blog and can be deleted with it.
+  const upload = multer({
+    limits: { files: 1, fileSize: 4 * 1024 * 1024, fields: 8 },
+  }).single("cover");
+  async function discard(name) {
+    if (name && photoPattern.test(name))
+      await removeFile(name).catch(() =>
+        console.warn("Blog cover cleanup failed"),
+      );
+  }
+  api.get("/posts/:post/cover/:file", gate("ngo"), async (req, res) => {
+    const { post, file } = req.params;
+    check(
+      photoPattern.test(file) &&
+        (await Article.exists({ _id: post, ngoId: req.user._id, cover: file })),
+      "Cover not found.",
+      404,
+    );
+    return sendFile(res, file);
+  });
+  api.get("/organisations/:id/posts/:post/cover/:file", async (req, res) => {
+    const org = await organisation(req.params.id);
+    const { post, file } = req.params;
+    check(
+      photoPattern.test(file) &&
+        (await Article.exists({
+          _id: post,
+          ngoId: org._id,
+          published: true,
+          cover: file,
+        })),
+      "Cover not found.",
+      404,
+    );
+    return sendFile(res, file);
+  });
+  async function save(req, res) {
+    const b = req.body || {},
+      ngoId = req.user._id;
+    const filter = req.params.id ? { _id: req.params.id, ngoId } : null;
+    const old = filter
+      ? await Article.findOne(filter, "cover photo").lean()
+      : null;
+    check(!filter || old, "Blog not found.", 404);
     check(
       ["Facility", "Program"].includes(b.category) &&
-        typeof b.published === "boolean",
+        [true, false, "true", "false"].includes(b.published),
       "Select a category and visibility.",
       400,
     );
-    const photo = b.photo ?? "";
     check(
-      typeof photo === "string" &&
-        (!photo || req.user.gallery?.includes(photo)),
-      "Choose a current gallery photo.",
+      b.photo === undefined ||
+        b.photo === "" ||
+        (b.photo === old?.photo && typeof b.photo === "string"),
+      "Upload a photo from your device.",
       400,
     );
-    return {
+    const data = {
       title: field(b.title, 120),
       content: field(b.content, 8000),
       category: b.category,
-      photo,
-      published: b.published,
+      published: b.published === true || b.published === "true",
     };
+    const clear = b.removeCover === true || b.removeCover === "true";
+    if (req.file || clear) {
+      data.photo = "";
+      data.cover = "";
+      if (req.file) {
+        try {
+          data.cover = await storePhoto(req.file.buffer);
+        } catch {
+          check(
+            false,
+            "Use a valid JPG, PNG or WebP up to 4 MB and 20 megapixels.",
+            400,
+          );
+        }
+      }
+    }
+    let row;
+    try {
+      row = filter
+        ? await Article.findOneAndUpdate(
+            { ...filter, cover: old.cover ?? null },
+            { $set: data },
+            { new: true },
+          )
+        : await Article.create({ ...data, ngoId });
+      check(row, "The blog changed. Reload it and try again.", 409);
+    } catch (e) {
+      await discard(data.cover);
+      throw e;
+    }
+    if (old?.cover && old.cover !== row.cover) await discard(old.cover);
+    res.status(filter ? 200 : 201).json(row);
   }
-  api.post("/posts", gate("ngo"), async (req, res) =>
-    res
-      .status(201)
-      .json(await Article.create({ ...post(req), ngoId: req.user._id })),
-  );
-  api.put("/posts/:id", gate("ngo"), async (req, res) => {
-    const row = await Article.findOneAndUpdate(
-      { _id: req.params.id, ngoId: req.user._id },
-      { $set: post(req) },
-      { new: true },
-    );
-    check(row, "Blog not found.", 404);
-    res.json(row);
-  });
+  api.post("/posts", gate("ngo"), upload, save);
+  api.put("/posts/:id", gate("ngo"), upload, save);
   api.delete("/posts/:id", gate("ngo"), async (req, res) => {
-    check(
-      await Article.findOneAndDelete({
-        _id: req.params.id,
-        ngoId: req.user._id,
-      }),
-      "Blog not found.",
-      404,
-    );
+    const old = await Article.findOneAndDelete({
+      _id: req.params.id,
+      ngoId: req.user._id,
+    });
+    check(old, "Blog not found.", 404);
+    await discard(old.cover);
     res.json({ ok: true });
   });
   api.post("/community-visits", gate("patient"), limit, async (req, res) => {

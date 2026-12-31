@@ -146,3 +146,26 @@
     padding: 16px;
   }
 }
+.oc-manager input[type="file"] {
+  background: #f5f9ff;
+  border: 1px dashed #8cabd6;
+  padding: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.oc-manager input[type="file"]::file-selector-button {
+  background: #155bce;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-right: 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.oc-manager .oc-preview {
+  max-height: 220px;
+  object-fit: contain;
+  object-position: left;
+}

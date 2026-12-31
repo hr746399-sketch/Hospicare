@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 const base = "http://127.0.0.1:5000/api/";
@@ -74,6 +75,44 @@ test(
     assert.deepEqual(await guest(path), []);
     await a(url, undefined, "DELETE");
     assert.deepEqual(await a("posts"), []);
+    const originalGallery = (await a("me")).user.gallery;
+    const upload = async (name, published = false) => {
+      const form = new FormData();
+      for (const [key, value] of Object.entries({ ...draft, published }))
+        form.set(key, String(value));
+      form.set(
+        "cover",
+        new Blob([
+          name ? await readFile("Client-Side/public/" + name) : "broken image",
+        ]),
+        name || "invalid.jpg",
+      );
+      return form;
+    };
+    const article = await a(
+      "posts",
+      await upload("hospital01.jpg"),
+      "POST",
+      201,
+    );
+    const route = "posts/" + article._id;
+    const priv = route + "/cover/" + article.cover;
+    const pub = "organisations/" + ngoId + "/" + priv;
+    await a(priv);
+    await b(priv, undefined, "GET", 404);
+    await guest(pub, undefined, "GET", 404);
+    await a(route, await upload(null), "PUT", 400);
+    await a(route, { ...draft, published: true }, "PUT");
+    await guest(pub);
+    const fresh = await a(route, await upload("hospital04.webp", true), "PUT");
+    assert.notEqual(fresh.cover, article.cover);
+    await guest(pub, undefined, "GET", 404);
+    const current = path + "/" + article._id + "/cover/" + fresh.cover;
+    await guest(current);
+    await a(route, { ...draft, published: true, removeCover: true }, "PUT");
+    await guest(current, undefined, "GET", 404);
+    assert.deepEqual((await a("me")).user.gallery, originalGallery);
+    await a(route, undefined, "DELETE");
     const v = "community-visits",
       data = {
         ngoId,
