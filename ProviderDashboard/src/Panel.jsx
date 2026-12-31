@@ -20,6 +20,7 @@ import {
 const tabs = {
   analytics: "Analytics",
   audit: "Review history",
+  feedback: "Patient reviews",
   overview: "Overview",
   visits: "Appointments",
   records: "Medical records",
@@ -41,6 +42,7 @@ const plural = {
   ngo: ["community"],
   admin: [
     "audit",
+    "feedback",
     "visits",
     "hospital",
     "doctor",
@@ -76,7 +78,7 @@ function download(rows) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 export function Panel() {
-  const { Audit } = useApp();
+  const { Audit, Moderation } = useApp();
   const {
     me: { role: r, user: u },
     data,
@@ -234,6 +236,7 @@ export function Panel() {
               <Analytics visits={visits} />
             )}
             {tab === "audit" && r === "admin" && <Audit />}
+            {tab === "feedback" && r === "admin" && <Moderation />}
             {tab === "overview" && r !== "ngo" && (
               <>
                 <div className="grid stats">

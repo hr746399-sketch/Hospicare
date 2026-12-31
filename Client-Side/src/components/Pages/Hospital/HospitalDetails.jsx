@@ -1,3 +1,4 @@
+import { Feedback } from "../../../Feedback";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useApp, Empty, Title } from "../../../shared";
 import { Portrait } from "../../../Explore";
@@ -55,6 +56,7 @@ export default function HospitalDetail() {
         doctors={doctors}
         initial={params.get("speciality") || ""}
       />
+      <Feedback key={id} role="hospital" id={id} />
     </div>
   );
 }

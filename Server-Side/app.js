@@ -1,3 +1,4 @@
+import { feedback } from "./feedback.js";
 import { gallery } from "./gallery.js";
 import { readablePdf } from "./pdf.js";
 import { verification } from "./verification.js";
@@ -200,6 +201,10 @@ const limited = rateLimit({
   limit: 50,
   message: { error: "Too many attempts. Try later." },
 });
+feedback(api, { gate, check, field, limited: rateLimit({
+  windowMs: 900000, limit: 30, keyGenerator: req => req.user.id,
+  message: { error: "Too many review attempts. Try later." },
+}) });
 verification(api, { gate, check, field, limited });
 api.post("/register", limited, async ({ body: b }, res) => {
   const r = b.role,

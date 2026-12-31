@@ -1,3 +1,4 @@
+import { Feedback } from "./Feedback";
 import CardSlider from "./CardSlider";
 import { NearMe, distance } from "./components/Home/Sections/Header";
 import { useState, useEffect } from "react";
@@ -415,6 +416,7 @@ export function Details() {
         </div>
       </div>
       <Gallery key={id} role={role} item={p} />
+      <Feedback key={role + id} role={role} id={id} />
       {role === "hospital" && (
         <>
           <Title>Doctors at this hospital</Title>

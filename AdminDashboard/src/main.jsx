@@ -1,3 +1,4 @@
+import { Moderation } from "./Moderation";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -51,6 +52,7 @@ function Admin() {
         admin: true,
         Review,
         Audit,
+        Moderation,
       }}
     >
       <header>
