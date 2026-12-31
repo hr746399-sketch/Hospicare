@@ -68,6 +68,7 @@ test(
       role: "doctor",
     };
     const visit = await p("book", b, "POST", 201);
+    await p("consultations/"+visit._id,undefined,"GET",404);
     await p("book", b, "POST", 409);
     assert.ok(
       (await hospital("visits")).visits.some((v) => v._id === visit._id),
@@ -75,6 +76,7 @@ test(
     await doctor("visits/" + visit._id, { status: "Approved" }, "PUT");
     await p("book", { ...b, time: slots[1], replace: visit._id });
     await p("visits/" + visit._id, { status: "Cancelled" }, "PUT");
+    await p("consultations/"+visit._id,undefined,"GET",404);
     const v = await p("book", b, "POST", 201);
     await doctor("visits/" + v._id, { status: "Approved" }, "PUT");
     await doctor("prescriptions", {
@@ -85,6 +87,31 @@ test(
     assert.ok(
       (await p("visits")).prescriptions.some((x) => x.appointmentId === v._id),
     );
+    await t.test("Visit messages, unread state and prescription PDF ownership",async()=>{
+      const path="consultations/"+v._id;
+      const other=client("doctor");
+      await other("login",{role:"doctor",email:"doctor1@example.test",password:"DemoCare!2026"});
+      await other(path,undefined,"GET",404);
+      await guest(path,undefined,"GET",401);
+      await hospital(path,undefined,"GET",403);
+      await admin(path,undefined,"GET",403);
+      await p(path,{text:"   "},"POST",400);
+      await p(path,{text:"Visit question"},"POST",201);
+      const messages=await doctor(path);
+      assert.equal(messages.rows[0].text,"Visit question");
+      assert.equal((await doctor("consultations")).find(x=>x.id===v._id).unread,1);
+      await doctor(path+"/read",{through:messages.rows[0]._id},"PUT");
+      assert.equal((await doctor("consultations")).find(x=>x.id===v._id).unread,0);
+      await doctor(path,{text:"Visit reply"},"POST",201);
+      assert.equal((await p(path)).rows.at(-1).sender,"doctor");
+      const rx=(await p("visits")).prescriptions.find(x=>x.appointmentId===v._id);
+      assert.ok(rx.header.hospital && rx.header.patient && rx.header.doctor);
+      const pdf="prescriptions/"+rx._id+"/pdf";
+      for(const user of [doctor,p])assert.ok((await user(pdf)).startsWith("%PDF"));
+      await other(pdf,undefined,"GET",404);
+      await admin(pdf,undefined,"GET",403);
+      await guest(pdf,undefined,"GET",401);
+    });
     const l = d.lab.find((x) => x.city === "Delhi");
     const times = await p("slots?role=lab&id=" + l._id + "&date=" + date);
     const book = await p(

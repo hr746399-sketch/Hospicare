@@ -396,6 +396,7 @@ export function Details() {
               </Link>
             </p>
           )}
+          {role==="doctor" && <PatientOnly><Link className="btn outline" to={"/dashboard/chat?doctor="+id}>Chat with doctor</Link></PatientOnly>}
           {role === "ngo" && (
             <PatientOnly>
               <Form

@@ -1,3 +1,4 @@
+import { consultation, letterhead } from "./consultation.js";
 import { features } from "./features.js";
 import { feedback } from "./feedback.js";
 import { gallery } from "./gallery.js";
@@ -202,6 +203,7 @@ const limited = rateLimit({
   limit: 50,
   message: { error: "Too many attempts. Try later." },
 });
+consultation(api,{gate,check,field});
 features(api, {gate,check,field});
 feedback(api, { gate, check, field, limited: rateLimit({
   windowMs: 900000, limit: 30, keyGenerator: req => req.user.id,
@@ -729,6 +731,10 @@ api.post("/prescriptions", gate("doctor"), async (req, res) => {
   );
   const medicines = b.medicines.map((m) => ({
     name: field(m.name),
+    strength: optional(m.strength,80),
+    form: optional(m.form,60),
+    frequency: optional(m.frequency,100),
+    instructions: optional(m.instructions,320),
     dosage: field(m.dosage),
     duration: field(m.duration),
   }));
@@ -736,6 +742,10 @@ api.post("/prescriptions", gate("doctor"), async (req, res) => {
     appointmentId: v.id,
     doctorId: req.user.id,
     patientId: v.patientId,
+    header: await letterhead(v,req.user),
+    diagnosis: optional(b.diagnosis,500),
+    tests: optional(b.tests,700),
+    followUp: optional(b.followUp,160),
     notes: optional(b.notes),
     medicines,
   });

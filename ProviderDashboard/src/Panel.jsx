@@ -1,3 +1,4 @@
+import { Consultations, VisitChatLink, PrescriptionCard } from "../../Client-Side/src/Consultation";
 import { Avatar, Billing, Chat, Membership, Monthly } from "../../Client-Side/src/Workspace";
 import { GalleryManager } from "../../Client-Side/src/Gallery";
 import Analytics from "../../Client-Side/src/Analytics";
@@ -24,6 +25,7 @@ const tabs = {
   feedback: "Patient reviews",
   overview: "Overview",
   visits: "Appointments",
+  chat: "Patient chat",
   records: "Medical records",
   doctor: "Doctors",
   hospital: "Hospitals",
@@ -41,7 +43,7 @@ const tabs = {
 };
 const plural = {
   patient: ["visits", "records", "community"],
-  doctor: ["visits", "patient", "records"],
+  doctor: ["visits", "chat", "patient", "records"],
   lab: ["visits", "records"],
   hospital: ["visits", "doctor"],
   ngo: ["community"],
@@ -322,6 +324,7 @@ export function Panel() {
             {Object.hasOwn(accounts, tab) && (
               <Accounts key={tab} role={tab} items={accounts[tab]} act={act} />
             )}
+            {tab === "chat" && links.includes(tab) && <Consultations/>}
             {tab === "records" && (
               <>
                 <button className="outline noprint" onClick={() => print()}>
@@ -330,27 +333,7 @@ export function Panel() {
                 {!reports.length && !prescriptions.length && (
                   <Empty>No records available.</Empty>
                 )}
-                {prescriptions.map((x) => (
-                  <article key={x._id} className="card pad">
-                    <small>
-                      Prescription ·{" "}
-                      {new Date(x.createdAt).toLocaleDateString()}
-                    </small>
-                    <h3>
-                      {x.doctorId?.name} ·{" "}
-                      {
-                        visits.find((v) => v._id === x.appointmentId)?.patientId
-                          ?.fullName
-                      }
-                    </h3>
-                    {x.medicines.map((m) => (
-                      <p key={m._id}>
-                        {m.name} · {m.dosage} · {m.duration}
-                      </p>
-                    ))}
-                    <p>{x.notes}</p>
-                  </article>
-                ))}
+                {prescriptions.map(x=><PrescriptionCard key={x._id} rx={x} visit={visits.find(v=>v._id===x.appointmentId)}/>)}
                 {reports.map((x) => (
                   <article key={x._id} className="card pad">
                     <small>
@@ -680,6 +663,7 @@ function Visits({ items, act, save, summary }) {
                 .join(" · ")}
             </p>
             {v.status==="Completed" && <p><Link className="textlink" to="/dashboard/billing">View revenue →</Link></p>}
+            {r==="doctor" && <VisitChatLink visit={v} doctor/>}
             {v.symptoms && <p>{v.symptoms}</p>}
             {!summary && (
               <>
@@ -758,10 +742,12 @@ function Record({ visit, save, lab }) {
           } else {
             await save("prescriptions", {
               id: visit._id,
-              notes: b.notes,
+              notes: b.notes, tests: b.tests, diagnosis:b.diagnosis, followUp:b.followUp,
               medicines: Array.from({ length: n }, (_, i) => ({
                 name: b["name" + i],
                 dosage: b["dose" + i],
+                strength:b["strength"+i],form:b["form"+i],
+                frequency:b["frequency"+i],instructions:b["instructions"+i],
                 duration: b["duration" + i],
               })),
             });
@@ -781,17 +767,24 @@ function Record({ visit, save, lab }) {
           </>
         ) : (
           <>
+            <strong>{visit.hospitalId?.hospitalName} · {visit.patientId?.fullName}</strong>
+            <Field name="diagnosis" type="area" maxLength={500} optional/>
             {Array.from({ length: n }, (_, i) => (
-              <div className="grid" key={i}>
-                <Field name={"name" + i} label="Medicine" />
-                <Field name={"dose" + i} label="Dosage" />
-                <Field name={"duration" + i} label="Duration" />
-              </div>
+              <fieldset className="rx-drug" key={i}>
+                <legend>Medicine {i+1}</legend>
+                <Field name={"name" + i} label="Medicine" maxLength={160}/>
+                <Field name={"strength"+i} label="Strength" maxLength={80} optional/>
+                <Field name={"form"+i} label="Dosage form" maxLength={60} optional/>
+                <Field name={"dose" + i} label="Dose" maxLength={160}/>
+                <Field name={"frequency"+i} label="Frequency" maxLength={100} optional/>
+                <Field name={"duration" + i} label="Duration" maxLength={160}/>
+                <Field name={"instructions"+i} label="Instructions" type="area" maxLength={320} optional/>
+              </fieldset>
             ))}
             <button
               type="button"
               className="outline"
-              onClick={() => set(n + 1)}
+              disabled={n>=30} onClick={() => set(n + 1)}
             >
               Add medicine
             </button>
@@ -806,7 +799,9 @@ function Record({ visit, save, lab }) {
             )}
           </>
         )}
-        <Field name="notes" type="area" optional />
+        {!lab&&<Field name="tests" label="Tests / investigations" type="area" maxLength={700} optional/>}
+        <Field name="notes" label={lab?"Notes":"Advice / notes"} type="area" maxLength={1000} optional />
+        {!lab&&<Field name="followUp" label="Follow-up date or interval" maxLength={160} optional/>}
       </Form>
     </details>
   );

@@ -8,7 +8,8 @@
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["sharp", "mongoose", "connect-mongo", "google-auth-library", "pdf-lib", "nodemailer", "serverless-http", "express"]
+  included_files = ["Server-Side/fonts/**"]
+external_node_modules = ["pdfkit", "sharp", "mongoose", "connect-mongo", "google-auth-library", "pdf-lib", "nodemailer", "serverless-http", "express"]
 
 [[redirects]]
   from = "/api/*"

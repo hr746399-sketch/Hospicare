@@ -1,0 +1,134 @@
+.rx-chat,
+.rx-chat form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.rx-chat .hc-log {
+  min-height: 165px;
+  max-height: min(48vh, 430px);
+}
+.rx-chat .hc-log article {
+  flex: none;
+}
+.rx-chat form button {
+  justify-self: end;
+}
+.rx-chat .rx-room {
+  width: 100%;
+  background: #f0f7ff;
+  color: #123760;
+  text-align: left;
+  justify-content: space-between;
+  padding: 16px;
+}
+.rx-room b {
+  color: #075e56;
+  flex: none;
+}
+.rx-room svg {
+  flex: none;
+}
+.rx-chat .rx-room:hover {
+  background: #dceaff;
+  color: #123760;
+}
+.rx-chat-link {
+  margin: 6px 0 14px;
+}
+.rx-sheet {
+  border-top: 4px solid #006e70;
+}
+.rx-sheet > small {
+  color: #006e70;
+  font-weight: 700;
+}
+.rx-sheet table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 14px;
+  margin: 18px 0;
+}
+.rx-sheet th,
+.rx-sheet td {
+  border: 1px solid #cedee6;
+  text-align: left;
+  padding: 10px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.rx-sheet th {
+  background: #15344a;
+  color: white;
+}
+.rx-sheet p,
+.rx-sheet td {
+  white-space: pre-wrap;
+}
+.rx-sheet .hc-row {
+  margin-top: 18px;
+}
+.rx-drug {
+  margin: 0;
+  padding: 15px;
+  border: 1px solid #c6dbe5;
+  border-radius: 12px;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+}
+.rx-drug legend {
+  color: #006e70;
+  font-weight: bold;
+  padding: 0 6px;
+}
+.rx-drug label {
+  min-width: 0;
+}
+.rx-drug label:last-child {
+  grid-column: 1/-1;
+}
+@media screen and (max-width: 680px) {
+  .rx-sheet table,
+  .rx-sheet tbody,
+  .rx-sheet tr {
+    display: block;
+  }
+  .rx-sheet thead {
+    display: none;
+  }
+  .rx-sheet tr {
+    margin: 12px 0;
+  }
+  .rx-sheet td {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: 10px;
+    border-bottom: none;
+  }
+  .rx-sheet td:last-child {
+    border-bottom: 1px solid #cedee6;
+  }
+  .rx-sheet td:before {
+    content: attr(data-col);
+    font-weight: 700;
+  }
+  .rx-sheet .btn {
+    width: 100%;
+  }
+}
+@media print {
+  .rx-sheet .noprint,
+  .rx-chat-link {
+    display: none !important;
+  }
+  .rx-sheet tr {
+    break-inside: avoid;
+  }
+  .rx-sheet th {
+    color: #102749;
+  }
+}

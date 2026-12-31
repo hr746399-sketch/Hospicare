@@ -1,3 +1,4 @@
+import { Consultations, VisitChatLink, PrescriptionCard } from "./Consultation";
 import { Avatar, Billing } from "./Workspace";
 import { Care } from "./Care";
 import { calendar } from "./calendar";
@@ -19,6 +20,7 @@ import {
 const tabs = {
   overview: "Overview",
   visits: "Appointments",
+  chat: "Chat with doctor",
   records: "Medical records",
   community: "Community requests",
   notices: "Notifications",
@@ -189,6 +191,7 @@ export function Panel() {
             {tab === "visits" && (
               <Visits items={visits} act={act} save={save} />
             )}
+            {tab === "chat" && links.includes(tab) && <Consultations/>}
             {tab === "records" && (
               <>
                 <button className="outline noprint" onClick={() => print()}>
@@ -197,27 +200,7 @@ export function Panel() {
                 {!reports.length && !prescriptions.length && (
                   <Empty>No records available.</Empty>
                 )}
-                {prescriptions.map((x) => (
-                  <article key={x._id} className="card pad">
-                    <small>
-                      Prescription ·{" "}
-                      {new Date(x.createdAt).toLocaleDateString()}
-                    </small>
-                    <h3>
-                      {x.doctorId?.name} ·{" "}
-                      {
-                        visits.find((v) => v._id === x.appointmentId)?.patientId
-                          ?.fullName
-                      }
-                    </h3>
-                    {x.medicines.map((m) => (
-                      <p key={m._id}>
-                        {m.name} · {m.dosage} · {m.duration}
-                      </p>
-                    ))}
-                    <p>{x.notes}</p>
-                  </article>
-                ))}
+                {prescriptions.map(x=><PrescriptionCard key={x._id} rx={x} visit={visits.find(v=>v._id===x.appointmentId)}/>)}
                 {reports.map((x) => (
                   <article key={x._id} className="card pad">
                     <small>
@@ -373,6 +356,7 @@ function Visits({ items, act, save, summary }) {
                 .join(" · ")}
             </p>
             {v.status==="Completed" && <p><Link className="textlink" to="/dashboard/billing">View payments →</Link></p>}
+            <VisitChatLink visit={v}/>
             {v.symptoms && <p>{v.symptoms}</p>}
             {!summary && (
               <>
