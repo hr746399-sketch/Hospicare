@@ -28,8 +28,7 @@
   }
 }
 @media (max-width: 600px) {
-  #root header .account-caption,
-  #root header [aria-label="Sign out"] {
+  #root header .account-caption {
     display: none;
   }
   #root header .bar,
@@ -175,5 +174,185 @@ button.fav-heart.inline-heart {
   .hc-bell,
   .hc-summary {
     display: none !important;
+  }
+}
+.hc-slot,
+#root header .hc-mobile-logout {
+  display: none;
+}
+@media screen and (max-width: 920px) {
+  .panel > aside {
+    display: none;
+  }
+  #root header .hc-slot:not(:empty) {
+    display: inline-flex;
+  }
+  #root
+    header
+    :is(
+      .hc-more,
+      .hc-mobile-logout,
+      [aria-label="Sign out"],
+      [aria-label="Menu"]
+    ) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 42px;
+    min-height: 40px;
+    padding: 0;
+  }
+  #root header .hc-more {
+    background: #eaf3ff;
+    color: #144ca0;
+  }
+  #root header [aria-label="Sign out"] {
+    color: #ac243e;
+  }
+  #root header .actions a[aria-label="My account"] svg {
+    display: block;
+    color: white;
+    width: 21px;
+    height: 21px;
+    stroke-width: 2.3;
+  }
+  #root header .bar:not(.provider-bar):has(> .hc-slot) {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-block: 8px;
+  }
+  #root header .provider-bar {
+    gap: 4px;
+  }
+  body:has(#hc-mobile-panel[open]) {
+    overflow: hidden;
+  }
+  #hc-mobile-panel {
+    padding: 0;
+    margin: 0 0 0 auto;
+    inset: 0 0 auto auto;
+    width: min(360px, 94vw);
+    max-width: none;
+    max-height: 100dvh;
+    background: white;
+    color: #132c4f;
+    border: none;
+    border-radius: 0 0 0 18px;
+    overscroll-behavior: contain;
+  }
+  #hc-mobile-panel::backdrop {
+    background: rgba(9, 27, 58, 0.42);
+  }
+  .hc-sheet {
+    padding: 0 14px max(16px, env(safe-area-inset-bottom));
+  }
+  .hc-sheet-title {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    background: white;
+    border-bottom: 1px solid #dfebf9;
+  }
+  .hc-sheet-title .hc-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+  .hc-sheet-title small {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #53647c;
+  }
+  .hc-sheet-title button {
+    margin-left: auto;
+  }
+  .hc-options {
+    display: grid;
+    gap: 4px;
+    padding-top: 10px;
+  }
+  .hc-options a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    min-height: 44px;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #244167;
+  }
+  .hc-options a:is(.selected, :hover) {
+    background: #eaf3ff;
+    color: #104cc7;
+  }
+}
+@media screen and (max-width: 680px) {
+  #root header .bar:has(.hc-slot) {
+    width: 96%;
+    gap: 3px;
+  }
+  #root header .actions:has(.hc-slot) {
+    gap: 3px;
+  }
+  #root header .actions a[aria-label="My account"] {
+    padding: 0;
+    width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+  #root header .account-caption {
+    display: none;
+  }
+  #root header .bar:has(.hc-slot) .logo img {
+    max-width: clamp(79px, calc(96vw - 221px), 136px);
+  }
+  #root header .provider-bar:has(.hc-slot) .btn {
+    white-space: normal;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #root header .provider-bar strong {
+    font-size: 12px;
+    gap: 3px;
+  }
+}
+@media screen and (max-width: 350px) {
+  #root header .actions:has(.hc-slot) > :is(button, a),
+  #root header .hc-slot .hc-more,
+  #root header .provider-bar .hc-mobile-logout {
+    width: 36px;
+  }
+  #root header .provider-bar strong svg {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 680px) {
+  #root header .bar:not(.provider-bar):has(> .hc-slot) > a:first-child {
+    margin-right: auto;
+  }
+  #root
+    header
+    .bar:not(.provider-bar):has(> .hc-slot)
+    > :is(strong, a:not(:first-child, .hc-bell)) {
+    order: 2;
+    font-size: clamp(11px, 3.25vw, 14px);
+    padding: 5px 0;
+  }
+  #root header .bar:not(.provider-bar):has(> .hc-slot)::after {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+  }
+  #root header .provider-bar .btn.doctor-inbox {
+    text-align: center;
+    font-size: clamp(12px, 3.4vw, 15px);
+    padding: 7px 4px;
   }
 }

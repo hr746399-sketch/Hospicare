@@ -31,7 +31,7 @@ export async function api(route, body, method) {
     .json()
     .catch(() => ({ error: "Cannot reach the server." }));
   if (!res.ok) throw Error(data.error || "Please try again.");
-  if((body||method)&&!route.startsWith("alerts/")&&!route.includes("/read")&&!route.startsWith("favourites/")) window.dispatchEvent(new Event("hc-alerts"));
+  if(route!=="logout"&&(body||method)&&!route.startsWith("alerts/")&&!route.includes("/read")&&!route.startsWith("favourites/")) window.dispatchEvent(new Event("hc-alerts"));
   return data;
 }
 export const labels = {

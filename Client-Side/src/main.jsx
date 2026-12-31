@@ -126,13 +126,13 @@ function App() {
           <div className="actions">
             {me ? (
               <>
-                <HeaderBell/><Link className="btn" aria-label="My account" to="/dashboard">
-                  <UserRound size={17} />
+                <HeaderBell/><Link className="btn" aria-label="My account" title="My account" to="/dashboard">
+                  <UserRound size={17} aria-hidden="true" />
                   <span className="account-caption">My account</span>
                 </Link>
                 <button
                   className="plain"
-                  aria-label="Sign out"
+                  aria-label="Sign out" title="Sign out"
                   onClick={logout}
                 >
                   <LogOut size={19} />
