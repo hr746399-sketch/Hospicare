@@ -1,3 +1,4 @@
+import { ngoTypes } from "../ngo-types.js";
 import { consultation, letterhead } from "./consultation.js";
 import { features } from "./features.js";
 import { feedback } from "./feedback.js";
@@ -108,6 +109,10 @@ function field(v, max = 160) {
     400,
   );
   return v.trim();
+}
+function organisationType(value) {
+  check(typeof value==="string" && Object.hasOwn(ngoTypes,value),"Choose a valid organisation type.",400);
+  return value;
 }
 function optional(v, max = 1000) {
   return v ? field(v, max) : "";
@@ -242,6 +247,7 @@ api.post("/register", limited, async ({ body: b }, res) => {
       address: field(b.address),
       city: field(b.city),
       about: field(b.about, 1000),
+      ngoType: organisationType(b.ngoType ?? "general"),
       registrationNumber: field(b.registrationNumber),
     });
   if (r === "hospital") {
@@ -446,6 +452,7 @@ api.put(
       data.testsAvailable = field(b.testsAvailable, 1000)
         .split(",")
         .map((x) => field(x));
+    if (r === "ngo" && b.ngoType !== undefined) data.ngoType = organisationType(b.ngoType);
     if (r === "hospital") data.services = optional(b.services);
     if (["lab", "hospital"].includes(r)) data.address = field(b.address);
     if (b.password) {
@@ -513,7 +520,7 @@ api.get("/directory", async (req, res) => {
     lab,
     ngo: await entities.ngo.find(
       approved,
-      "name city address phone email about gallery",
+      "name city address phone email about gallery ngoType ngoImage",
     ),
     notices: (await Notice.find().sort("-createdAt").limit(10).lean()).map(n =>
       n.text === "Demo directory · All providers and bookings are fictional. Use sample details only."
@@ -825,7 +832,7 @@ api.get("/accounts", gate("admin", "hospital"), async (req, res) => {
     result[role] = await entities[role]
       .find(
         req.role === "hospital" ? { hospitalId: req.user.id } : {},
-        "reviewPassed emailVerified submission submittedAt hospitalConfirmed reviewNote latitude longitude name fullName hospitalName labName email phone phoneNumber hospitalId registrationNumber medicalRegistrationNumber qualification approvalStatus verificationStatus disabled speciality address city contactPersonName about testsAvailable",
+        "reviewPassed emailVerified submission submittedAt hospitalConfirmed reviewNote latitude longitude name fullName hospitalName labName email phone phoneNumber hospitalId registrationNumber medicalRegistrationNumber qualification approvalStatus verificationStatus disabled speciality address city contactPersonName about testsAvailable ngoType",
       )
       .sort("-createdAt");
   }

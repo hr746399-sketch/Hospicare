@@ -1,3 +1,4 @@
+import { ngoTypes } from "../../ngo-types";
 import { Link, useSearchParams } from "react-router-dom";
 import { apiRoot, api, useApp, Field, Form } from "../../Client-Side/src/shared";
 export function Account({ mode }) {
@@ -121,7 +122,10 @@ export function Account({ mode }) {
                   {r !== "ngo" && <Field name="state" />}
                 </>
               )}
-              {r === "ngo" && <Field name="about" type="area" />}
+              {r === "ngo" && <>
+                <Field name="ngoType" label="Organisation type" options={Object.entries(ngoTypes)} defaultValue="general" />
+                <Field name="about" type="area" maxLength={1000} />
+              </>}
               {r === "doctor" && (
                 <>
                   <Field

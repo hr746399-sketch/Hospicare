@@ -75,7 +75,7 @@ export function extras(api, { gate, limited, check, signIn }) {
   }
   api.post(
     "/photo",
-    gate("doctor", "hospital", "lab"),
+    gate("doctor", "hospital", "lab", "ngo"),
     multer({ limits: { fileSize: 4 * 1024 * 1024 } }).single("file"),
     async (req, res) => {
       let file;
@@ -89,21 +89,29 @@ export function extras(api, { gate, limited, check, signIn }) {
         );
       }
       const key = req.role + "Image";
-      await accounts[req.role].updateOne({ _id: req.user.id }, { [key]: file });
-      if (photoPattern.test(req.user[key]))
-        await removeFile(req.user[key]).catch(() => {});
+      const previous = await accounts[req.role].findByIdAndUpdate(
+        req.user.id, { $set: { [key]: file } }, { projection: key }
+      ).lean();
+      if (photoPattern.test(previous?.[key]))
+        await removeFile(previous[key]).catch(() => {});
       res.json({ ok: true });
     },
   );
+  api.delete("/photo", gate("ngo"), async (req,res) => {
+    const previous=await accounts.ngo.findByIdAndUpdate(req.user.id,{$unset:{ngoImage:1}},{projection:"ngoImage"}).lean();
+    if(photoPattern.test(previous?.ngoImage)) await removeFile(previous.ngoImage).catch(()=>{});
+    res.json({ok:true});
+  });
   api.get("/photo/:role/:id/:file", async (req, res) => {
     const { role, id, file } = req.params;
     check(
-      ["doctor", "hospital", "lab"].includes(role) && photoPattern.test(file),
+      ["doctor", "hospital", "lab", "ngo"].includes(role) && photoPattern.test(file),
     );
     check(
       await accounts[role].exists({
         _id: id,
         [role + "Image"]: file,
+        disabled: { $ne: true },
         reviewPassed: true,
         [role === "doctor" ? "verificationStatus" : "approvalStatus"]:
           "Approved",

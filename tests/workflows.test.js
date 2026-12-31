@@ -198,6 +198,7 @@ test(
         state: "Delhi",
         city: "Test",
         about: "Test NGO",
+        ngoType:"orphanage",
         hospitalType: "Clinic",
         contactPersonName: "Manager",
         latitude: 24,
@@ -212,6 +213,7 @@ test(
       await request("register", info);
       await request("login", { role, email, password });
       const id = (await request("me")).user._id;
+      if(role==="ngo") assert.equal((await request("me")).user.ngoType,"orphanage");
       const path = "accounts/" + role + "/" + id;
       await request("visits", undefined, "GET", 403);
       await admin(
@@ -270,7 +272,7 @@ test(
   },
 );
 
-test("Isolated portal sign-in and public galleries", {skip:process.env.HC_TEST!=="demo"},async()=>{
+test("Isolated portal sign-in and public galleries", {skip:process.env.HC_TEST!=="demo"},async(t)=>{
   const guest=client(), portal=client("doctor");
   await guest("login",{role:"doctor"},"POST",403);
   await guest("register",{role:"hospital"},"POST",403);
@@ -292,6 +294,33 @@ test("Isolated portal sign-in and public galleries", {skip:process.env.HC_TEST!=
       files.push((await owner("gallery",f,"POST",201)).file);
     }
     assert.deepEqual(await list(),files);
+    if(role==="ngo")await t.test("NGO categories, cover replacement, deletion and independent gallery",async()=>{
+      const listing=async()=> (await guest("directory")).ngo.find(x=>x._id===id);
+      const user=(await owner("me")).user;
+      const profile={phone:user.phone,name:user.name};
+      assert.equal((await listing()).ngoType,"general");
+      await owner("profile",{...profile,ngoType:"invalid"},"PUT",400);
+      for(const ngoType of ["orphanage","old-age-home","general"]){
+        await owner("profile",{...profile,ngoType},"PUT");
+        assert.equal((await listing()).ngoType,ngoType);
+      }
+      await patient("photo",{},"POST",403);
+      let old="";
+      for(let n=0;n<2;n++){
+        const f=new FormData(); f.append("file",new Blob([bytes]),"demo.webp");
+        await owner("photo",f);
+        const photo=(await listing()).ngoImage;
+        assert.match(photo,/^[a-f0-9]{48}\.webp$/);
+        const path="photo/ngo/"+id+"/"+photo;
+        assert.ok((await guest(path)).startsWith("RIFF"));
+        if(old)await guest(old,undefined,"GET",403);
+        old=path;
+      }
+      await owner("photo",undefined,"DELETE");
+      await guest(old,undefined,"GET",403);
+      assert.equal((await listing()).ngoImage,undefined);
+      assert.deepEqual(await list(),files);
+    });
     for(const file of files){
       const url="gallery/"+role+"/"+id+"/"+file;
       assert.ok((await guest(url)).startsWith("RIFF"));

@@ -75,7 +75,7 @@ export function GalleryManager(){
   }
   return <div className="card pad venue-editor">
     <div className="split"><strong>Public listing photos</strong><small>{count} / 12</small></div>
-    <p>Show your entrance, rooms and facilities. Leave out patients, records and personal details.</p>
+    <p>{role==="ngo"?"Show the building, rooms and facilities. Keep children, residents, documents and identifying information out of public photos.":"Show your entrance, rooms and facilities. Leave out patients, records and personal details."}</p>
     {count<12 && <form onSubmit={submit} className="form">
       <label>Choose one or more photos · JPG, PNG or WebP · 4 MB each
         <input type="file" multiple required accept="image/jpeg,image/png,image/webp" disabled={busy}

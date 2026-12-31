@@ -1,3 +1,4 @@
+import { ngoTypes, ngoTypeLabel } from "../../ngo-types";
 import { Feedback } from "./Feedback";
 import CardSlider from "./CardSlider";
 import { NearMe, distance } from "./components/Home/Sections/Header";
@@ -135,7 +136,7 @@ export function Cards({ role, items, speciality = "", grid = false }) {
       >
         <Portrait role={role} item={p} />
         <div className="content">
-          <small>{p.speciality || p.hospitalType || labels[role]}</small>
+          <small>{role==="ngo"?ngoTypeLabel(p.ngoType):p.speciality || p.hospitalType || labels[role]}</small>
           <h3>{p[names[role]]}</h3>
           {p.gallery?.length>0 && <small>{p.gallery.length} listing photo{p.gallery.length===1?"":"s"}</small>}
           <p>
@@ -186,6 +187,7 @@ export function Directory({ role }) {
       const h = data.hospital.find((x) => x._id === p.hospitalId) || p;
       return (
         (!nearby || (p.distance != null && p.distance <= radius)) &&
+        (role!=="ngo" || !filters.type || (p.ngoType||"general")===filters.type) &&
         (!city || city === h.city) &&
         (!hospital || p.hospitalId === hospital) &&
         (!speciality ||
@@ -207,6 +209,7 @@ export function Directory({ role }) {
                 .map((d) => d.name + " " + d.speciality)
             : "",
           p.testsAvailable,
+          role==="ngo" ? "NGO "+ngoTypeLabel(p.ngoType)+(p.ngoType==="old-age-home"?" oldage home old-age home":"") : "",
           p.about,
           p.services,
         ]
@@ -227,6 +230,10 @@ export function Directory({ role }) {
       <SearchBar key={params.toString()} role={role} initial={filters} />
       <div className="filters">
         <b>{items.length} results</b>
+        {role==="ngo" && <select aria-label="Organisation type" value={filters.type||""} onChange={e=>set({...filters,type:e.target.value})}>
+          <option value="">All organisations</option>
+          {Object.entries(ngoTypes).map(([key,name])=><option key={key} value={key}>{name}</option>)}
+        </select>}
         {role === "hospital" && (
           <>
             <NearMe />
@@ -366,7 +373,7 @@ export function Details() {
       <div className="detail card">
         <Portrait role={role} item={p} />
         <div>
-          <small>{p.speciality || p.hospitalType || labels[role]}</small>
+          <small>{role==="ngo"?ngoTypeLabel(p.ngoType):p.speciality || p.hospitalType || labels[role]}</small>
           <h2>{p[names[role]]}</h2>
           {hospital && (
             <>

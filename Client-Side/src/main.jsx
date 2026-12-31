@@ -220,7 +220,9 @@ function App() {
             {Object.entries({
               "book-appointment": "doctors",
               "book-test": "labs",
-              orphanage: "community",
+              orphanage: "community?type=orphanage",
+              "old-age-home": "community?type=old-age-home",
+              oldagehome: "community?type=old-age-home",
               "hospicare-login": "login",
               "hospicare-register": "register",
               "patient-panel": "dashboard",

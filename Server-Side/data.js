@@ -1,3 +1,4 @@
+import { ngoTypes } from "../ngo-types.js";
 import "dotenv/config";
 import mongoose from "mongoose";
 import Patient from "./models/Patient.js";
@@ -20,6 +21,8 @@ const NGO = mongoose.model(
       address: String,
       phone: String,
       about: String,
+      ngoType: {type:String, enum:Object.keys(ngoTypes), default:"general"},
+      ngoImage: String,
       approvalStatus: { type: String, default: "Pending" },
     },
     { timestamps: true },

@@ -54,10 +54,11 @@ export default function Header() {
           onSubmit={(e) => {
             e.preventDefault();
             const b = Object.fromEntries(new FormData(e.currentTarget));
+            const type=["orphanage","old-age-home"].includes(b.role)?b.role:"";
             nav(
-              paths[b.role] +
+              paths[type?"ngo":b.role] +
                 "?" +
-                new URLSearchParams({ q: b.q, city: b.city }),
+                new URLSearchParams({ q: b.q, city: b.city, ...(type?{type}:{}) }),
             );
           }}
         >
@@ -81,7 +82,9 @@ export default function Header() {
             <option value="hospital">Hospitals</option>
             <option value="doctor">Doctors</option>
             <option value="lab">Lab tests</option>
-            <option value="ngo">NGOs</option>
+            <option value="ngo">All NGOs</option>
+            <option value="orphanage">Orphanages</option>
+            <option value="old-age-home">Old Age Homes</option>
           </select>
           <input
             name="q"

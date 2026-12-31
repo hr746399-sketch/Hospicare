@@ -1,3 +1,4 @@
+import { ngoTypes, ngoTypeLabel } from "../../ngo-types";
 import { useVisitInbox, InboxNotice, Consultations, VisitChatLink, PrescriptionCard } from "../../Client-Side/src/Consultation";
 import { Avatar, Billing, Chat, Membership, Monthly } from "../../Client-Side/src/Workspace";
 import { GalleryManager } from "../../Client-Side/src/Gallery";
@@ -162,13 +163,14 @@ export function Panel() {
   }
   const links = [
     ...(r === "ngo" ? [] : ["overview"]),
+    ...(r==="ngo"?["gallery"]:[]),
     ...plural[r],
     ...(["admin", "doctor", "hospital", "lab"].includes(r)
       ? ["analytics"]
       : []),
     ...(r!=="ngo"?["billing"]:[]),
     "support","membership","monthly",
-    ...(["hospital","ngo","lab","doctor"].includes(r) ? ["gallery"] : []),
+    ...(["hospital","lab","doctor"].includes(r) ? ["gallery"] : []),
     "notices",
     "profile",
   ];
@@ -205,7 +207,7 @@ export function Panel() {
               to={"/dashboard/" + k}
               className={tab === k ? "selected" : ""}
             >
-              {k==="support" && r==="admin"?"Provider chat":tabs[k]}
+              {k==="gallery" && r==="ngo"?"Publish photos":k==="support" && r==="admin"?"Provider chat":tabs[k]}
               {k==="chat" && inbox.unread>0 && <span className="rx-badge" aria-label={inbox.unread+" unread messages"}>{inbox.unread}</span>}
             </NavLink>
           ))}
@@ -239,8 +241,18 @@ export function Panel() {
             bookings.
           </p>
         )}
+        {r==="ngo" && ["community","overview"].includes(tab) && (
+          <div className="ngo-tools">
+            <div><strong>{ngoTypeLabel(u.ngoType)}</strong><br/><small>Manage your listing photo and gallery.</small></div>
+            <Link className="btn" to="/dashboard/gallery">Publish photos</Link>
+            <Link to="/dashboard/profile">Edit organisation type</Link>
+          </div>
+        )}
         {tab!=="chat" && links.includes("chat") && <InboxNotice inbox={inbox} doctor={r==="doctor"} overview={tab==="overview"}/>}
-        {tab==="chat" && links.includes(tab) ? <Consultations inbox={inbox}/> : error ? (
+        {tab==="gallery" && links.includes(tab) ? <>
+          {r==="ngo" && <ListingPhoto save={save}/>}
+          <GalleryManager/>
+        </> : tab==="chat" && links.includes(tab) ? <Consultations inbox={inbox}/> : error ? (
           <p role="alert">{error}</p>
         ) : !result ? (
           "Loading…"
@@ -357,7 +369,7 @@ export function Panel() {
                 ))}
               </>
             )}
-            {tab === "gallery" && links.includes(tab) && <GalleryManager />}
+
             {tab === "profile" && <><Avatar edit/><Profile save={save} /></>}
             {tab === "billing" && links.includes(tab) && <Billing/>}
             {tab === "support" && <Chat accounts={accounts}/>}
@@ -453,7 +465,7 @@ function Accounts({ role, items, act }) {
   const list = items.filter(
     (x) =>
       (!filter || filter === statusOf(x)) &&
-      [x[names[role]], x.city, x.email, x.phone, x.speciality]
+      [x[names[role]], x.city, x.email, x.phone, x.speciality, role==="ngo"?ngoTypeLabel(x.ngoType):""]
         .join(" ")
         .toLowerCase()
         .includes(q.toLowerCase()),
@@ -505,7 +517,7 @@ function Accounts({ role, items, act }) {
             <Status value={statusOf(x)} />
           </div>
           <p>
-            {[x.email, x.phone || x.phoneNumber, x.speciality, x.city]
+            {[x.email, x.phone || x.phoneNumber, x.speciality, x.city, role==="ngo"?ngoTypeLabel(x.ngoType):""]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -810,6 +822,30 @@ function Record({ visit, save, lab }) {
     </details>
   );
 }
+function ListingPhoto({save}) {
+  const {me:{user},show}=useApp();
+  const [busy,lock]=useState(false);
+  const current=/^[a-f0-9]{48}\.webp$/.test(user.ngoImage);
+  return <section className="card pad ngo-cover">
+    <h3>Public listing photo</h3>
+    <p>This photo appears on your Community card. Use your logo or a photo of the premises. Leave out children, residents and personal records.</p>
+    {current && <img alt="Current listing" src={"/api/photo/ngo/"+user._id+"/"+user.ngoImage}/>}
+    <Form reset button={current?"Replace listing photo":"Publish listing photo"} submit={async b=>{
+      if(busy)throw Error("Please wait for the current upload.");
+      lock(true);
+      try{const body=new FormData();body.append("file",b.file);await save("photo",body);}
+      finally{lock(false);}
+    }}><Field name="file" label="JPG, PNG or WebP · up to 4 MB" type="file" accept="image/jpeg,image/png,image/webp"/></Form>
+    <div className="hc-row">
+      <a href={"/details/ngo/"+user._id} target="_blank" rel="noopener">View public listing ↗</a>
+      {current&&<button className="outline" disabled={busy} onClick={async()=>{
+        if(!confirm("Remove the public listing photo?"))return;
+        lock(true);
+        try{await save("photo",undefined,"DELETE");}catch(e){show(e.message);}finally{lock(false);}
+      }}>Remove listing photo</button>}
+    </div>
+  </section>;
+}
 function Profile({ save }) {
   const {
       me: { role: r, user: u },
@@ -820,6 +856,7 @@ function Profile({ save }) {
   );
   return (
     <>
+      {r==="ngo" && <ListingPhoto save={save}/>}
       {["hospital", "lab", "doctor"].includes(r) && (
         <Form
           reset
@@ -856,6 +893,7 @@ function Profile({ save }) {
         }}
       >
         <small>{u.email}</small>
+        {r==="ngo" && <Field name="ngoType" label="Organisation type" options={Object.entries(ngoTypes)} defaultValue={u.ngoType||"general"} />}
         <Field
           name="name"
           defaultValue={u[names[r]]}

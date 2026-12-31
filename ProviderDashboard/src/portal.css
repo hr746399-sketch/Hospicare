@@ -4,3 +4,10 @@
 .provider-entry .auth .card {box-shadow:0 20px 55px #16477e10;border-top:4px solid #1766ce}
 .provider-entry .auth p:last-child {margin-bottom:0}
 @media(max-width:480px){.provider-bar strong{font-size:13px}.provider-bar img{width:115px}}
+.ngo-tools{display:flex;align-items:center;flex-wrap:wrap;gap:16px;background:#eef8fa;border:1px solid #c4dfe4;padding:18px;border-radius:16px;margin:16px 0 22px}
+.ngo-tools>div{flex:1 1 220px}
+.ngo-cover{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:16px 0 24px}
+.ngo-cover img{width:min(360px,100%);max-height:230px;object-fit:contain;border-radius:12px;background:#f4f8fb}
+.ngo-cover :is(p,h3){margin:0}
+.ngo-cover :is(form,label,input),.venue-editor input{min-width:0;max-width:100%}
+@media(max-width:550px){.ngo-tools .btn,.ngo-cover button,.venue-editor button{width:100%}}
