@@ -121,7 +121,7 @@ export function consultation(api, { gate, field, check }) {
   api.get("/consultations/:id", access, async (req, res) => {
     const match = await visitFor(req);
     if (req.query.before) match._id = { $lt: field(req.query.before, 24) };
-    const rows = await Chat.find(match, "sender text createdAt")
+    const rows = await Chat.find(match, "sender text createdAt readAt")
       .sort("-_id")
       .limit(51)
       .lean();

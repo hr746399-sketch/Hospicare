@@ -132,3 +132,63 @@
     color: #102749;
   }
 }
+.rx-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 23px;
+  min-height: 23px;
+  padding: 2px 6px;
+  border-radius: 24px;
+  color: #fff;
+  background: #ad2451;
+  font-weight: 700;
+  margin-left: 6px;
+  font-size: 13px;
+}
+.rx-notify {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border: 1px solid #a3d8d4;
+  border-radius: 16px;
+  background: #effaf9;
+  color: #144f55;
+  margin: 12px 0 20px;
+}
+.rx-notify .btn,
+.provider-bar .doctor-inbox {
+  background: #006965;
+  color: white;
+}
+.provider-bar .doctor-inbox {
+  font-size: 15px;
+  padding: 11px 14px;
+}
+.doctor-pending {
+  max-width: 55%;
+  font-weight: 600;
+  color: #105aa6;
+}
+.rx-chat .rx-receipt {
+  display: block;
+  text-align: right;
+  color: #295481;
+  font-weight: 600;
+  margin-top: 4px;
+}
+@media (max-width: 460px) {
+  .provider-bar .doctor-inbox {
+    font-size: 14px;
+    padding: 9px 11px;
+  }
+  .rx-notify .btn {
+    width: 100%;
+  }
+}
+.rx-chat {
+  scroll-margin-top: 90px;
+}
+header .bar.provider-bar a.btn.doctor-inbox {color: #fff;}

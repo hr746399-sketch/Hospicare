@@ -101,6 +101,7 @@ test(
       assert.equal(messages.rows[0].text,"Visit question");
       assert.equal((await doctor("consultations")).find(x=>x.id===v._id).unread,1);
       await doctor(path+"/read",{through:messages.rows[0]._id},"PUT");
+      assert.ok((await p(path)).rows[0].readAt, "The patient sees the doctor read receipt");
       assert.equal((await doctor("consultations")).find(x=>x.id===v._id).unread,0);
       await doctor(path,{text:"Visit reply"},"POST",201);
       assert.equal((await p(path)).rows.at(-1).sender,"doctor");

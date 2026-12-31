@@ -1,4 +1,4 @@
-import { Consultations, VisitChatLink, PrescriptionCard } from "./Consultation";
+import { useVisitInbox, InboxNotice, Consultations, VisitChatLink, PrescriptionCard } from "./Consultation";
 import { Avatar, Billing } from "./Workspace";
 import { Care } from "./Care";
 import { calendar } from "./calendar";
@@ -63,6 +63,7 @@ export function Panel() {
 
   const links = Object.keys(tabs);
   const tab = useParams()["*"] || "overview";
+  const inbox=useVisitInbox(true,tab);
   const load = useCallback(async () => {
     try {
 
@@ -130,6 +131,7 @@ export function Panel() {
               className={tab === k ? "selected" : ""}
             >
               {tabs[k]}
+              {k==="chat" && inbox.unread>0 && <span className="rx-badge" aria-label={inbox.unread+" unread messages"}>{inbox.unread}</span>}
             </NavLink>
           ))}
           <button className="plain" onClick={logout}>
@@ -145,6 +147,7 @@ export function Panel() {
             className="plain"
             onClick={() => {
               load();
+              inbox.refresh();
               refresh();
             }}
           >
@@ -152,7 +155,8 @@ export function Panel() {
             Refresh
           </button>
         </div>
-        {error ? (
+        {tab!=="chat" && links.includes("chat") && <InboxNotice inbox={inbox} doctor={r==="doctor"} overview={tab==="overview"}/>}
+        {tab==="chat" && links.includes(tab) ? <Consultations inbox={inbox}/> : error ? (
           <p role="alert">{error}</p>
         ) : !result ? (
           "Loading…"
@@ -191,7 +195,7 @@ export function Panel() {
             {tab === "visits" && (
               <Visits items={visits} act={act} save={save} />
             )}
-            {tab === "chat" && links.includes(tab) && <Consultations/>}
+
             {tab === "records" && (
               <>
                 <button className="outline noprint" onClick={() => print()}>

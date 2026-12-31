@@ -1,4 +1,4 @@
-import { Consultations, VisitChatLink, PrescriptionCard } from "../../Client-Side/src/Consultation";
+import { useVisitInbox, InboxNotice, Consultations, VisitChatLink, PrescriptionCard } from "../../Client-Side/src/Consultation";
 import { Avatar, Billing, Chat, Membership, Monthly } from "../../Client-Side/src/Workspace";
 import { GalleryManager } from "../../Client-Side/src/Gallery";
 import Analytics from "../../Client-Side/src/Analytics";
@@ -25,7 +25,7 @@ const tabs = {
   feedback: "Patient reviews",
   overview: "Overview",
   visits: "Appointments",
-  chat: "Patient chat",
+  chat: "Patient Chat",
   records: "Medical records",
   doctor: "Doctors",
   hospital: "Hospitals",
@@ -43,7 +43,7 @@ const tabs = {
 };
 const plural = {
   patient: ["visits", "records", "community"],
-  doctor: ["visits", "chat", "patient", "records"],
+  doctor: ["chat", "visits", "patient", "records"],
   lab: ["visits", "records"],
   hospital: ["visits", "doctor"],
   ngo: ["community"],
@@ -98,6 +98,7 @@ export function Panel() {
     [error, fail] = useState(""),
     [busy, lock] = useState(false);
   const tab = useParams()["*"] || (r === "ngo" ? "community" : "overview");
+  const inbox=useVisitInbox(r==="doctor",tab);
   const load = useCallback(async () => {
     try {
       if (
@@ -205,6 +206,7 @@ export function Panel() {
               className={tab === k ? "selected" : ""}
             >
               {k==="support" && r==="admin"?"Provider chat":tabs[k]}
+              {k==="chat" && inbox.unread>0 && <span className="rx-badge" aria-label={inbox.unread+" unread messages"}>{inbox.unread}</span>}
             </NavLink>
           ))}
           <button className="plain" onClick={logout}>
@@ -220,6 +222,7 @@ export function Panel() {
             className="plain"
             onClick={() => {
               load();
+              inbox.refresh();
               refresh();
             }}
           >
@@ -236,7 +239,8 @@ export function Panel() {
             bookings.
           </p>
         )}
-        {error ? (
+        {tab!=="chat" && links.includes("chat") && <InboxNotice inbox={inbox} doctor={r==="doctor"} overview={tab==="overview"}/>}
+        {tab==="chat" && links.includes(tab) ? <Consultations inbox={inbox}/> : error ? (
           <p role="alert">{error}</p>
         ) : !result ? (
           "Loading…"
@@ -324,7 +328,7 @@ export function Panel() {
             {Object.hasOwn(accounts, tab) && (
               <Accounts key={tab} role={tab} items={accounts[tab]} act={act} />
             )}
-            {tab === "chat" && links.includes(tab) && <Consultations/>}
+
             {tab === "records" && (
               <>
                 <button className="outline noprint" onClick={() => print()}>

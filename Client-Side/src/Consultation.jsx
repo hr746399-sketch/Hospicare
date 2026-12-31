@@ -17,43 +17,106 @@ export function VisitChatLink({ visit, doctor = false }) {
     </Link>
   );
 }
-export function Consultations() {
-  const { me } = useApp(),
-    patient = me.role === "patient";
-  const [params, change] = useSearchParams();
+export function useVisitInbox(enabled, tab) {
   const [list, set] = useState(),
-    [error, fail] = useState("");
-  const doctor = params.get("doctor"),
-    id = params.get("visit");
+    [error, fail] = useState(""),
+    [revision, bump] = useState(0);
+  const refresh = () => bump((x) => x + 1);
   useEffect(() => {
+    if (!enabled) return;
     let active = true,
-      timer;
-    async function refresh() {
+      timer,
+      loading = false;
+    async function load() {
+      if (!active || loading || document.hidden) return;
+      clearTimeout(timer);
+      loading = true;
       try {
         const result = await api("consultations");
+        if (!Array.isArray(result))
+          throw Error("Check the chat API deployment.");
         if (active) {
           set(result);
           fail("");
         }
       } catch (e) {
         if (active) {
-          fail(e.message);
-          set(undefined);
+          fail(
+            e.message === "Unknown endpoint"
+              ? "Chat API is missing. Deploy the frontend and API together."
+              : e.message,
+          );
+          if (/expired|sign in|inactive|denied|verification/i.test(e.message))
+            set(undefined);
         }
+      } finally {
+        loading = false;
+        if (active) timer = setTimeout(load, 5000);
       }
-      if (active) timer = setTimeout(refresh, 12000);
     }
-    refresh();
+    load();
+    window.addEventListener("focus", load);
+    document.addEventListener("visibilitychange", load);
     return () => {
       active = false;
       clearTimeout(timer);
+      window.removeEventListener("focus", load);
+      document.removeEventListener("visibilitychange", load);
     };
-  }, []);
-  if (!list) return <p role="status">{error || "Opening conversations…"}</p>;
+  }, [enabled, tab, revision]);
+  const pending = (list || []).filter((x) => x.unread > 0);
+  const unread = pending.reduce((n, x) => n + x.unread, 0);
+  return { list, error, refresh, revision, unread, pending };
+}
+export function InboxNotice({ inbox, doctor, overview }) {
+  const { unread, pending } = inbox;
+  if (!unread && !(doctor && overview)) return null;
+  return (
+    <div className="rx-notify noprint" role="status">
+      <span>
+        <strong>{doctor ? "Patient Chat" : "Doctor messages"}</strong>
+        <br />
+        {unread
+          ? unread + " unread message" + (unread === 1 ? "" : "s")
+          : "Message patients about approved and completed visits."}
+      </span>
+      <Link
+        className="btn"
+        to={
+          pending.length === 1
+            ? "/dashboard/chat?visit=" + pending[0].id
+            : "/dashboard/chat"
+        }
+      >
+        <MessageCircle size={17} />
+        {unread ? "Read messages" : "Open Patient Chat"}
+      </Link>
+    </div>
+  );
+}
+export function Consultations({ inbox }) {
+  const { me } = useApp(),
+    patient = me.role === "patient";
+  const [params, change] = useSearchParams();
+  const { list, error } = inbox;
+  const doctor = params.get("doctor"),
+    id = params.get("visit");
+  if (!list)
+    return (
+      <p role="status">
+        {error || "Opening conversations…"}{" "}
+        {error && <button onClick={inbox.refresh}>Retry</button>}
+      </p>
+    );
   const room = id ? list.find((x) => x.id === id) : null;
   const match = doctor ? list.filter((x) => x.doctorId === doctor) : list;
   return (
     <section className="card pad rx-chat">
+      {error && (
+        <p role="alert">
+          {error} <button onClick={inbox.refresh}>Retry</button>
+        </p>
+      )}
       {doctor && <Link to="/dashboard/chat">← All conversations</Link>}
       {!match.length ? (
         <>
@@ -89,7 +152,7 @@ export function Consultations() {
       )}
       {id && !room && <p>This visit is unavailable for chat.</p>}
       {room ? (
-        <Thread key={room.id} room={room} role={me.role} />
+        <Thread key={room.id} room={room} role={me.role} inbox={inbox} />
       ) : (
         match.map((v) => (
           <button
@@ -110,7 +173,7 @@ export function Consultations() {
     </section>
   );
 }
-function Thread({ room, role }) {
+function Thread({ room, role, inbox }) {
   const path = "consultations/" + room.id;
   const [messages, set] = useState([]),
     [draft, write] = useState(""),
@@ -122,6 +185,11 @@ function Thread({ room, role }) {
     lastRead = useRef(),
     scroll = useRef(true),
     oldest = useRef("");
+  const [atBottom, setAtBottom] = useState(true);
+  useEffect(() => {
+    if (window.innerWidth <= 920)
+      box.current?.closest(".rx-chat")?.scrollIntoView({ block: "start" });
+  }, [path]);
   function merge(rows) {
     set((prev) =>
       Array.from(
@@ -143,11 +211,6 @@ function Thread({ room, role }) {
           }
           merge(result.rows);
           fail("");
-          const through = result.rows.at(-1)?._id;
-          if (through && through !== lastRead.current) {
-            await api(path + "/read", { through }, "PUT");
-            lastRead.current = through;
-          }
         }
       } catch (e) {
         if (active) {
@@ -157,12 +220,49 @@ function Thread({ room, role }) {
       }
       if (active) timer = setTimeout(poll, 5000);
     }
+    const wake = () => {
+      if (!document.hidden) reload((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
     poll();
     return () => {
       active = false;
       clearTimeout(timer);
+      window.removeEventListener("focus", wake);
+      document.removeEventListener("visibilitychange", wake);
     };
-  }, [path, version]);
+  }, [path, version, inbox.revision]);
+  useEffect(() => {
+    const latest = messages
+      .filter((m) => m.sender !== role && !m.readAt)
+      .at(-1);
+    if (
+      !latest ||
+      document.hidden ||
+      !atBottom ||
+      lastRead.current === latest._id
+    )
+      return;
+    const node = box.current;
+    const observer = new IntersectionObserver((entries) => {
+      if (
+        !entries[0].isIntersecting ||
+        document.hidden ||
+        lastRead.current === latest._id
+      )
+        return;
+      lastRead.current = latest._id;
+      api(path + "/read", { through: latest._id }, "PUT")
+        .then(inbox.refresh)
+        .catch((e) => {
+          lastRead.current = null;
+          fail(e.message);
+        });
+    });
+    observer.observe(node.lastElementChild);
+    return () => observer.disconnect();
+  }, [messages, atBottom, path, role]);
   useEffect(() => {
     if (box.current && scroll.current)
       box.current.scrollTop = box.current.scrollHeight;
@@ -220,6 +320,7 @@ function Thread({ room, role }) {
         onScroll={(e) => {
           const x = e.currentTarget;
           scroll.current = x.scrollHeight - x.scrollTop - x.clientHeight < 60;
+          setAtBottom(scroll.current);
         }}
       >
         {!messages.length && !error && (
@@ -232,9 +333,24 @@ function Thread({ room, role }) {
               {new Date(m.createdAt).toLocaleString("en-IN")}
             </small>
             <div>{m.text}</div>
+            {m.sender === role && (
+              <small className="rx-receipt">{m.readAt ? "Read" : "Sent"}</small>
+            )}
           </article>
         ))}
       </div>
+      {!atBottom && (
+        <button
+          className="outline"
+          onClick={() => {
+            box.current.scrollTop = box.current.scrollHeight;
+            scroll.current = true;
+            setAtBottom(true);
+          }}
+        >
+          Jump to latest
+        </button>
+      )}
       {error && <p role="alert">{error}</p>}
       <form onSubmit={send}>
         <label>

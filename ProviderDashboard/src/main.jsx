@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, Navigate, useNavigate, useLocation, Link } from "react-router-dom";
-import { Building2 } from "lucide-react";
+import { Building2, MessageCircle } from "lucide-react";
 import { api, Context } from "../../Client-Side/src/shared";
 import { Account } from "./Account";
 import { Panel } from "./Panel";
@@ -38,7 +38,10 @@ function Portal() {
   return <Context.Provider value={{me,data,refresh,nav,show,logout,provider:true}}>
     <header><div className="wrap bar provider-bar">
       <Link className="logo" to="/"><img width="138" src="/hospicare_logo.jpg" alt="HospiCare"/></Link>
-      <strong><Building2 size={18}/> Provider portal</strong>
+      {me?.role==="doctor" ? (verified ?
+        <Link className="btn doctor-inbox" to="/dashboard/chat"><MessageCircle size={18}/>Patient Chat</Link> :
+        <Link className="doctor-pending" to="/dashboard">Patient Chat · Verify account</Link>)
+        : <strong><Building2 size={18}/> Provider portal</strong>}
     </div></header>
     {notice && <div className="toast" role="status">{notice}</div>}
     <main className={me ? "" : "provider-entry"}>
@@ -49,7 +52,9 @@ function Portal() {
           <Route key={mode} path={"/"+mode} element={me ? <Navigate replace to="/dashboard"/> :
             <Account key={mode+loc.search} mode={mode}/>}/>)}
         <Route path="/dashboard/*" element={!me ? <Navigate replace to="/login"/> :
-          verified ? <Panel key={me.user._id}/> : <Verification/>}/>
+          verified ? <Panel key={me.user._id}/> : <>
+            {me.role==="doctor" && <p className="info wrap">Patient Chat opens after account verification, hospital confirmation and approval.</p>}
+            <Verification/></>}/>
         <Route path="*" element={<Navigate replace to={me ? "/dashboard" : "/login"}/>}/>
       </Routes>}
     </main>
