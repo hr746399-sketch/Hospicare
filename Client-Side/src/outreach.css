@@ -1,0 +1,148 @@
+.oc {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.oc > section {
+  margin: 40px 0;
+}
+.oc > section > h2 {
+  margin-bottom: 18px;
+}
+.oc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.oc-post {
+  overflow: hidden;
+  min-width: 0;
+}
+.oc-post img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+.oc-copy {
+  padding: 22px;
+}
+.oc-copy small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #096c71;
+  font-weight: 650;
+}
+.oc-copy h3 {
+  margin: 12px 0 8px;
+}
+.oc-copy p {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  margin: 0;
+}
+.oc-copy .plain {
+  color: #1855b6;
+  margin-top: 10px;
+  padding-left: 0;
+}
+.oc-book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 28px;
+  background: linear-gradient(110deg, #e5f8f5, #f0f6ff);
+  padding: clamp(18px, 3vw, 38px);
+  border-radius: 20px;
+  border: 1px solid #d0e9eb;
+}
+.oc-book > div > svg {
+  color: #047577;
+  margin-bottom: 10px;
+}
+.oc-book h3 {
+  font-size: 24px;
+}
+.oc-book p {
+  line-height: 1.55;
+}
+.oc form,
+.oc-inbox,
+.oc-manager,
+.oc-entry {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.oc-book form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+.oc-book form :is(small, p) {
+  grid-column: 1/-1;
+}
+.oc form label,
+.oc-inbox label {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  min-width: 0;
+  font-weight: 600;
+}
+.oc :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+  font-weight: 400;
+  background: white;
+  color: #203856;
+}
+.oc-book :is(input, button, .btn) {
+  min-height: 48px;
+}
+.oc small {
+  line-height: 1.5;
+}
+.oc [role="alert"] {
+  color: #aa2137;
+  margin: 0;
+}
+.oc-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.oc .oc-buttons button {
+  margin: 0;
+}
+.oc-entry {
+  background: #f4f8fd;
+  border-radius: 16px;
+  padding: 16px;
+}
+.oc-entry > strong,
+.oc-inbox strong {
+  color: #086b66;
+}
+.oc-preview {
+  width: min(300px, 100%);
+  border-radius: 12px;
+}
+.oc-inbox label {
+  max-width: 320px;
+}
+@media (max-width: 900px) {
+  .oc-book {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 580px) {
+  .oc-book form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oc-buttons button {
+    flex: 1 1 auto;
+  }
+  .oc-copy {
+    padding: 16px;
+  }
+}

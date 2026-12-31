@@ -1,3 +1,4 @@
+import {VisitRequests} from "./Outreach";
 import {Cards} from "./Explore";
 import {Sidebar,NotificationSummary,notifyChange} from "./Navigation";
 import { useVisitInbox, InboxNotice, Consultations, VisitChatLink, PrescriptionCard } from "./Consultation";
@@ -26,6 +27,7 @@ const tabs = {
   chat: "Chat with doctor",
   records: "Medical records",
   community: "Community requests",
+  outreach:"Organisation visits",
   notices: "Notifications",
   billing: "Payments",
   profile: "Profile & settings",
@@ -132,6 +134,7 @@ export function Panel() {
             onClick={() => {
               load();
               notifyChange(); inbox.refresh();
+              window.dispatchEvent(new Event("hc-community-refresh"));
               refresh();
             }}
           >
@@ -147,6 +150,7 @@ export function Panel() {
           "Loading…"
         ) : (
           <>
+            {tab==="outreach"&&<VisitRequests/>}
             {tab==="favourites"&&<Favourites/>}
             {tab === "overview" && (
               <>

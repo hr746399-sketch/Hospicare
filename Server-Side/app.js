@@ -1,3 +1,4 @@
+import {outreach} from "./outreach.js";
 import {alerts} from "./alerts.js";
 import { ngoTypes } from "../ngo-types.js";
 import { consultation, letterhead } from "./consultation.js";
@@ -479,6 +480,9 @@ const approved = {
   reviewPassed: true,
   disabled: { $ne: true },
 };
+outreach(api,{gate,field,check,approved,limit:rateLimit({
+ windowMs:900000,limit:30,keyGenerator:req=>req.user.id,message:{error:"Too many requests. Please try again later."}
+})});
 const hospitalFields =
   "hospitalName hospitalImage gallery latitude longitude city state address services hospitalType phoneNumber";
 const doctorFields =

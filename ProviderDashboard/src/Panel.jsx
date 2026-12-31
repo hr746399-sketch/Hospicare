@@ -1,3 +1,5 @@
+import {BlogManager} from "./BlogManager";
+import {VisitRequests} from "../../Client-Side/src/Outreach";
 import {Sidebar,NotificationSummary,notifyChange} from "../../Client-Side/src/Navigation";
 import { ngoTypes, ngoTypeLabel } from "../../ngo-types";
 import { useVisitInbox, InboxNotice, Consultations, VisitChatLink, PrescriptionCard } from "../../Client-Side/src/Consultation";
@@ -35,6 +37,7 @@ const tabs = {
   lab: "Labs",
   ngo: "NGOs",
   community: "Community requests",
+  posts:"Manage blogs", outreach:"Visit requests",
   notices: "Notifications",
   gallery: "Photo gallery",
   billing: "Revenue",
@@ -48,7 +51,7 @@ const plural = {
   doctor: ["chat", "visits", "patient", "records"],
   lab: ["visits", "records"],
   hospital: ["visits", "doctor"],
-  ngo: ["community"],
+  ngo: ["community","posts","outreach"],
   admin: [
     "audit",
     "feedback",
@@ -207,6 +210,7 @@ export function Panel() {
             onClick={() => {
               load();
               notifyChange(); inbox.refresh();
+              window.dispatchEvent(new Event("hc-community-refresh"));
               refresh();
             }}
           >
@@ -226,13 +230,15 @@ export function Panel() {
         {r==="ngo" && ["community","overview"].includes(tab) && (
           <div className="ngo-tools">
             <div><strong>{ngoTypeLabel(u.ngoType)}</strong><br/><small>Manage your listing photo and gallery.</small></div>
+            <Link className="btn" to="/dashboard/posts">Manage blogs</Link>
+            <Link to="/dashboard/outreach">Visit requests</Link>
             <Link className="btn" to="/dashboard/gallery">Publish photos</Link>
             <Link to="/dashboard/profile">Edit organisation type</Link>
           </div>
         )}
         {tab==="notices"&&<NotificationSummary tabs={tabs}/>}
         {tab!=="chat" && links.includes("chat") && <InboxNotice inbox={inbox} doctor={r==="doctor"} overview={tab==="overview"}/>}
-        {tab==="gallery" && links.includes(tab) ? <>
+        {r==="ngo"&&tab==="posts"?<BlogManager/>:r==="ngo"&&tab==="outreach"?<VisitRequests/>:tab==="gallery" && links.includes(tab) ? <>
           {r==="ngo" && <ListingPhoto save={save}/>}
           <GalleryManager/>
         </> : tab==="chat" && links.includes(tab) ? <Consultations inbox={inbox}/> : error ? (

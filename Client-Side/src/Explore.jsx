@@ -1,3 +1,4 @@
+import {OrganisationDetails} from "./Outreach";
 import {HeartButton,Rating} from "./ListingTools";
 import { ngoTypes, ngoTypeLabel } from "../../ngo-types";
 import { Feedback } from "./Feedback";
@@ -427,6 +428,7 @@ export function Details() {
       </div>
       <Gallery key={id} role={role} item={p} />
       {hospital?.gallery?.length > 0 && <><h3>{hospital.hospitalName}</h3><Gallery key={hospital._id} role="hospital" item={hospital} /></>}
+      {role==="ngo"&&<OrganisationDetails key={id} item={p} />}
       <Feedback key={role + id} role={role} id={id} />
       {role === "hospital" && (
         <>
