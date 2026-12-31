@@ -1,3 +1,5 @@
+import {Cards} from "./Explore";
+import {Sidebar,NotificationSummary,notifyChange} from "./Navigation";
 import { useVisitInbox, InboxNotice, Consultations, VisitChatLink, PrescriptionCard } from "./Consultation";
 import { Avatar, Billing } from "./Workspace";
 import { Care } from "./Care";
@@ -19,6 +21,7 @@ import {
 } from "./shared";
 const tabs = {
   overview: "Overview",
+  favourites:"Favourites",
   visits: "Appointments",
   chat: "Chat with doctor",
   records: "Medical records",
@@ -82,7 +85,8 @@ export function Panel() {
     };
     window.addEventListener("focus", handle);
     return () => window.removeEventListener("focus", handle);
-  }, [load]);
+  }, [load,tab]);
+  useEffect(()=>{if(tab==="notices") refresh().catch(e=>show(e.message));},[tab]);
   async function save(route, b, method = "POST") {
     await api(route, b, method);
     await Promise.all([load(), refresh()]);
@@ -119,27 +123,7 @@ export function Panel() {
   if (!links.includes(tab)) return <Navigate replace to="/dashboard" />;
   return (
     <div className="wrap page panel">
-      <aside>
-        <Avatar />
-        <strong>{u[names[r]]}</strong>
-        <small>{r.toUpperCase()} ACCOUNT</small>
-        <div>
-          {links.map((k) => (
-            <NavLink
-              key={k}
-              to={"/dashboard/" + k}
-              className={tab === k ? "selected" : ""}
-            >
-              {tabs[k]}
-              {k==="chat" && inbox.unread>0 && <span className="rx-badge" aria-label={inbox.unread+" unread messages"}>{inbox.unread}</span>}
-            </NavLink>
-          ))}
-          <button className="plain" onClick={logout}>
-            <LogOut size={16} />
-            Sign out
-          </button>
-        </div>
-      </aside>
+      <Sidebar tabs={tabs} tab={tab} links={links} inbox={inbox}/>
       <section>
         <div className="split">
           <h2>{tabs[tab]}</h2>
@@ -147,7 +131,7 @@ export function Panel() {
             className="plain"
             onClick={() => {
               load();
-              inbox.refresh();
+              notifyChange(); inbox.refresh();
               refresh();
             }}
           >
@@ -155,6 +139,7 @@ export function Panel() {
             Refresh
           </button>
         </div>
+        {tab==="notices"&&<NotificationSummary tabs={tabs}/>}
         {tab!=="chat" && links.includes("chat") && <InboxNotice inbox={inbox} doctor={r==="doctor"} overview={tab==="overview"}/>}
         {tab==="chat" && links.includes(tab) ? <Consultations inbox={inbox}/> : error ? (
           <p role="alert">{error}</p>
@@ -162,6 +147,7 @@ export function Panel() {
           "Loading…"
         ) : (
           <>
+            {tab==="favourites"&&<Favourites/>}
             {tab === "overview" && (
               <>
                 <Care />
@@ -244,7 +230,7 @@ export function Panel() {
                     </small>
                   </article>
                 ))}
-                <Title>Announcements</Title>
+                <div id="announcements"><Title>Announcements</Title></div>
                 {!data.notices.length && <Empty>No announcements.</Empty>}
                 {data.notices.map((n) => (
                   <article className="card pad" key={n._id}>
@@ -472,4 +458,10 @@ function Profile({ save }) {
       </Form>
     </>
   );
+}
+
+function Favourites(){
+ const {data,favourites:{saved}}=useApp();
+ const groups=Object.entries({doctor:"Doctors",hospital:"Hospitals",lab:"Labs",ngo:"NGOs & care homes"}).map(([role,label])=>({role,label,items:data[role].filter(x=>saved.includes(role+":"+x._id))})).filter(g=>g.items.length);
+ return groups.length?groups.map(({role,label,items})=><div key={role}><Title>{label} ({items.length})</Title><Cards role={role} items={items} grid/></div>):<div className="card pad"><h3>No favourites yet</h3><p>Tap a heart on a listing to save it here.</p><Link className="btn" to="/">Explore providers</Link></div>
 }

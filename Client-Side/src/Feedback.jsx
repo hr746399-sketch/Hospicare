@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { api, useApp } from "./shared";
 
 function Editor({ path, reload }) {
+  const {refresh}=useApp();
   const [mine, set] = useState(), [busy, lock] = useState(false), [error, fail] = useState("");
   useEffect(() => {
     let active = true;
@@ -16,7 +17,7 @@ function Editor({ path, reload }) {
     fail("");
     try {
       set(await api(path, { rating: Number(form.get("rating")), comment: form.get("comment") }, "PUT"));
-      reload();
+      reload();refresh();
     } catch (e) { fail(e.message); }
     finally { lock(false); }
   }

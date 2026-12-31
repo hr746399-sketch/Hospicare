@@ -74,7 +74,7 @@ export function InboxNotice({ inbox, doctor, overview }) {
   return (
     <div className="rx-notify noprint" role="status">
       <span>
-        <strong>{doctor ? "Patient Chat" : "Doctor messages"}</strong>
+        <strong>{doctor ? "Patient Chat" : "Doctor messages"}</strong> {unread>0&&<span className="hc-count">{unread}</span>}
         <br />
         {unread
           ? unread + " unread message" + (unread === 1 ? "" : "s")
@@ -254,7 +254,7 @@ function Thread({ room, role, inbox }) {
         return;
       lastRead.current = latest._id;
       api(path + "/read", { through: latest._id }, "PUT")
-        .then(inbox.refresh)
+        .then(()=>{inbox.refresh();window.dispatchEvent(new Event("hc-alerts"));})
         .catch((e) => {
           lastRead.current = null;
           fail(e.message);

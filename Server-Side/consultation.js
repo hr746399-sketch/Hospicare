@@ -15,7 +15,7 @@ const schema = new mongoose.Schema(
 );
 schema.index({ visit: 1, _id: -1 });
 schema.index({ patientId: 1, doctorId: 1, readAt: 1 });
-const Chat = mongoose.model("ConsultationMessage", schema);
+export const Chat = mongoose.model("ConsultationMessage", schema);
 
 export async function letterhead(visit, doctor) {
   const [patient, hospital] = await Promise.all([

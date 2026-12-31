@@ -45,6 +45,15 @@ test("Moderated patient feedback for all listing types", { skip: process.env.HC_
   await p("moderation", undefined, "GET", 403);
   for (const role of ["doctor","hospital","lab","ngo"]) {
     const id = d[role][0]._id, path = "feedback/" + role + "/" + id;
+    const fav="favourites/"+role+"/"+id;
+    await guest(fav,{saved:true},"PUT",401);
+    await admin(fav,{saved:true},"PUT",403);
+    await p(fav,{saved:true},"PUT");
+    await p(fav,{saved:true},"PUT");
+    assert.deepEqual((await p("me")).user.favourites,[role+":"+id]);
+    await p(fav,{saved:false},"PUT");
+    assert.deepEqual((await p("me")).user.favourites,[]);
+    const rating=async()=>(await guest("directory"))[role].find(x=>x._id===id).rating;
     const review = { rating: 4, comment: "Friendly team" };
     await guest(path, review, "PUT", 401);
     await p(path, { ...review, rating: 6 }, "PUT", 400);
@@ -57,12 +66,15 @@ test("Moderated patient feedback for all listing types", { skip: process.env.HC_
     const decision = { revision: row.revision, status: "Published" };
     await p(action, decision, "PUT", 403);
     await admin(action, decision, "PUT");
+    assert.deepEqual(await rating(),{average:4,count:1});
     const result = await guest(path);
     assert.equal(result.average, 4);
     assert.equal(result.count, 1);
     assert.deepEqual(Object.keys(result.rows[0]).sort(), ["_id","comment","rating","updatedAt"]);
     await p(path, { ...review, rating: 5 }, "PUT");
     assert.equal((await guest(path)).count, 0);
+    assert.equal((await rating()).count,0);
+    assert.ok((await admin("alerts")).counts.feedback>0);
     await admin(action, decision, "PUT", 409);
     const edited = (await admin("moderation")).find(x => x._id === row._id);
     await admin(action, { revision: edited.revision, status: "Rejected" }, "PUT");

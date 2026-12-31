@@ -9,7 +9,7 @@ const schema = new mongoose.Schema({
 }, { timestamps: true });
 schema.index({ patient: 1, role: 1, listing: 1 }, { unique: true });
 schema.index({ status: 1, role: 1, listing: 1, updatedAt: -1 });
-const Feedback = mongoose.model("PatientFeedback", schema);
+export const Feedback = mongoose.model("PatientFeedback", schema);
 const publicFields = "rating comment updatedAt";
 const states = ["Pending", "Published", "Rejected"];
 const live = { reviewPassed: true, disabled: { $ne: true }, approvalStatus: "Approved" };
@@ -24,6 +24,15 @@ export function feedback(api, { gate, check, field, limited }) {
     check(item && (role !== "doctor" || await accounts.hospital.exists({ _id: item.hospitalId, ...live })), "Listing unavailable.", 404);
     return { role, listing: item._id, title: item[names[role]] };
   }
+  api.put("/favourites/:role/:id",gate("patient"),async(req,res)=>{
+    const {role,id}=req.params;
+    check(typeof req.body?.saved==="boolean","Choose a favourite state.",400);
+    const listing=await target(req.params);
+    const key=role+":"+listing.listing;
+    const update=req.body.saved?{$addToSet:{favourites:key}}:{$pull:{favourites:key}};
+    await accounts.patient.updateOne({_id:req.user.id},update);
+    res.json({key,saved:req.body.saved});
+  });
   function offset(page = "0") {
     check(typeof page === "string" && /^\d{1,6}$/.test(page), "Invalid page.", 400);
     return Number(page) * 10;

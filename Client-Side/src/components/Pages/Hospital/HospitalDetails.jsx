@@ -1,3 +1,4 @@
+import {HeartButton,Rating} from "../../../ListingTools";
 import { Feedback } from "../../../Feedback";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useApp, Empty, Title } from "../../../shared";
@@ -24,7 +25,7 @@ export default function HospitalDetail() {
         <Portrait role="hospital" item={hospi} />
         <div className="details-header">
           <small>{hospi.hospitalType} · Approved listing</small>
-          <h2>{hospi.hospitalName}</h2>
+          <h2>{hospi.hospitalName}</h2><Rating rating={hospi.rating}/><HeartButton inline role="hospital" item={hospi}/>
           <p>
             {hospi.address}, {hospi.city}, {hospi.state}
           </p>

@@ -1,3 +1,5 @@
+import {useFavourites} from "./ListingTools";
+import {Navigation,HeaderBell,ChannelBadge} from "./Navigation";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -48,6 +50,7 @@ function App() {
     [error, fail] = useState("");
   const nav = useNavigate(),
     loc = useLocation();
+  const favourites=useFavourites(me,show,nav);
   async function refresh() {
     try {
       const [d, m] = await Promise.all([
@@ -101,7 +104,7 @@ function App() {
     <Context.Provider
       value={{
         position,
-        setPosition,
+        setPosition,favourites,
         me,
         data,
         refresh,
@@ -111,7 +114,7 @@ function App() {
         logout,
       }}
     >
-      <header>
+      <Navigation><header>
         <div className="wrap bar">
           <Logo />
           {!authPage && <>
@@ -123,9 +126,9 @@ function App() {
           <div className="actions">
             {me ? (
               <>
-                <Link className="btn" to="/dashboard">
+                <HeaderBell/><Link className="btn" aria-label="My account" to="/dashboard">
                   <UserRound size={17} />
-                  My account
+                  <span className="account-caption">My account</span>
                 </Link>
                 <button
                   className="plain"
@@ -255,7 +258,7 @@ function App() {
           </div>
         </div>
       </footer>}
-    </Context.Provider>
+    </Navigation></Context.Provider>
   );
 }
 createRoot(document.getElementById("root")).render(

@@ -1,3 +1,4 @@
+import {Sidebar,NotificationSummary,notifyChange} from "../../Client-Side/src/Navigation";
 import { ngoTypes, ngoTypeLabel } from "../../ngo-types";
 import { useVisitInbox, InboxNotice, Consultations, VisitChatLink, PrescriptionCard } from "../../Client-Side/src/Consultation";
 import { Avatar, Billing, Chat, Membership, Monthly } from "../../Client-Side/src/Workspace";
@@ -144,7 +145,8 @@ export function Panel() {
     };
     window.addEventListener("focus", handle);
     return () => window.removeEventListener("focus", handle);
-  }, [load]);
+  }, [load,tab]);
+  useEffect(()=>{if(tab==="notices") refresh().catch(e=>show(e.message));},[tab]);
   async function save(route, b, method = "POST") {
     await api(route, b, method);
     await Promise.all([load(), refresh()]);
@@ -196,27 +198,7 @@ export function Panel() {
   ];
   return (
     <div className="wrap page panel">
-      <aside>
-        <Avatar />
-        <strong>{u[names[r]]}</strong>
-        <small>{r.toUpperCase()} ACCOUNT</small>
-        <div>
-          {links.map((k) => (
-            <NavLink
-              key={k}
-              to={"/dashboard/" + k}
-              className={tab === k ? "selected" : ""}
-            >
-              {k==="gallery" && r==="ngo"?"Publish photos":k==="support" && r==="admin"?"Provider chat":tabs[k]}
-              {k==="chat" && inbox.unread>0 && <span className="rx-badge" aria-label={inbox.unread+" unread messages"}>{inbox.unread}</span>}
-            </NavLink>
-          ))}
-          <button className="plain" onClick={logout}>
-            <LogOut size={16} />
-            Sign out
-          </button>
-        </div>
-      </aside>
+      <Sidebar tabs={tabs} tab={tab} links={links} inbox={inbox}/>
       <section>
         <div className="split">
           <h2>{tab==="support" && r==="admin"?"Provider chat":tabs[tab]}</h2>
@@ -224,7 +206,7 @@ export function Panel() {
             className="plain"
             onClick={() => {
               load();
-              inbox.refresh();
+              notifyChange(); inbox.refresh();
               refresh();
             }}
           >
@@ -248,6 +230,7 @@ export function Panel() {
             <Link to="/dashboard/profile">Edit organisation type</Link>
           </div>
         )}
+        {tab==="notices"&&<NotificationSummary tabs={tabs}/>}
         {tab!=="chat" && links.includes("chat") && <InboxNotice inbox={inbox} doctor={r==="doctor"} overview={tab==="overview"}/>}
         {tab==="gallery" && links.includes(tab) ? <>
           {r==="ngo" && <ListingPhoto save={save}/>}
@@ -393,7 +376,7 @@ export function Panel() {
                     </small>
                   </article>
                 ))}
-                <Title>Announcements</Title>
+                <div id="announcements"><Title>Announcements</Title></div>
                 {r === "admin" && (
                   <Form
                     button="Publish to everyone"

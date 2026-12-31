@@ -170,8 +170,8 @@ export function Chat({ accounts }) {
             <option value="">Choose a conversation</option>
             {rooms.map((x) => (
               <option key={x.key} value={x.key}>
-                {recent.get(x.key)?.admin === false
-                  ? "Provider replied · "
+                {recent.get(x.key)?.unread
+                  ? recent.get(x.key).unread+" unread · "
                   : ""}
                 {x.label}
               </option>
@@ -196,6 +196,16 @@ function Thread({ admin, room }) {
   useEffect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [rows?.at(-1)?._id]);
+  useEffect(()=>{
+    if(!rows?.length||!box.current)return;
+    const observer=new IntersectionObserver(entries=>{
+      const ids=entries.filter(e=>e.isIntersecting&&!document.hidden).map(e=>e.target.dataset.unread);
+      if(ids.length)api("support/read?room="+encodeURIComponent(room),{ids},"PUT")
+        .then(()=>{window.dispatchEvent(new Event("hc-alerts"));reload()}).catch(()=>{});
+    });
+    box.current.querySelectorAll("[data-unread]").forEach(el=>observer.observe(el));
+    return ()=>observer.disconnect();
+  },[rows,room]);
   return (
     <>
       <p>
@@ -214,7 +224,7 @@ function Thread({ admin, room }) {
       <div className="hc-log" ref={box} role="log">
         {rows?.length === 0 && <p>No messages here yet.</p>}
         {rows?.map((m) => (
-          <article key={m._id} className={m.admin === admin ? "hc-out" : ""}>
+          <article key={m._id} data-unread={m.admin!==admin&&!m.readAt?m._id:undefined} className={m.admin === admin ? "hc-out" : ""}>
             <small>
               {m.admin ? "Admin" : "Provider"} ·{" "}
               {new Date(m.createdAt).toLocaleString()}

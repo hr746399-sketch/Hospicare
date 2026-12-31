@@ -1,0 +1,269 @@
+@media screen {
+  #root > header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 15;
+  }
+  #root {
+    padding-top: var(--bar-h, 83px);
+  }
+  html {
+    scroll-padding-top: calc(var(--bar-h, 83px) + var(--dock-h, 0px) + 12px);
+  }
+  .panel.page {
+    padding-top: 18px;
+  }
+  .panel .hc-rail > aside {
+    position: fixed;
+    top: calc(var(--bar-h, 83px) + 10px);
+    overflow: visible;
+    z-index: 8;
+    padding: 12px;
+  }
+  .panel .hc-rail aside div {
+    gap: 2px;
+  }
+  .panel .hc-rail aside div :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    min-height: 32px;
+    margin: 0;
+    font-size: 14px;
+  }
+  .panel .hc-rail aside div a {
+    justify-content: space-between;
+  }
+  .hc-rail .hc-avatar {
+    height: 40px;
+    width: 40px;
+    font-size: 18px;
+  }
+  .panel .hc-rail aside a.hc-head {
+    margin: 0 8px 4px 0;
+    float: left;
+  }
+  .hc-rail aside strong {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    font-size: 14px;
+  }
+  .hc-rail aside small {
+    margin: 1px 0 10px;
+    font-size: 10px;
+  }
+  .hc-switch {
+    display: none;
+  }
+  .compact-dock > aside {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .panel:has(.compact-dock) {
+    padding-top: 78px;
+    row-gap: 0;
+  }
+  .panel:has(.compact-dock) > section {
+    grid-column: 1/-1;
+  }
+  .compact-dock .hc-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: fixed;
+    top: var(--bar-h);
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 8px 5%;
+    height: 64px;
+    box-shadow: 0 4px 14px #19365512;
+    z-index: 9;
+  }
+  .panel .hc-switch select {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    height: 44px;
+    padding: 6px 10px;
+  }
+  .hc-switch .plain {
+    padding: 10px;
+  }
+  #root:has(.panel .hc-rail:not(.compact-dock)) > footer {
+    margin-left: var(--rail-end);
+  }
+  #root:has(.panel) footer .bar {
+    flex-wrap: wrap;
+  }
+}
+@media screen and (max-height: 810px) {
+  .panel .hc-rail aside div :is(a, button) {
+    min-height: 26px;
+    padding-block: 2px;
+  }
+  .panel .hc-rail aside div {
+    gap: 1px;
+  }
+}
+@media (max-width: 1100px) {
+  #root header .bar,
+  #root header nav,
+  #root header .actions {
+    gap: 10px;
+  }
+}
+@media (max-width: 600px) {
+  #root header .account-caption,
+  #root header [aria-label="Sign out"] {
+    display: none;
+  }
+  #root header .bar,
+  #root header .actions {
+    gap: 5px;
+  }
+  #root header .provider-bar .btn {
+    font-size: 13px;
+    padding: 9px 6px;
+    gap: 4px;
+  }
+  #root header .provider-bar .btn svg {
+    display: none;
+  }
+  #root header .provider-bar .logo img {
+    max-width: 30vw;
+  }
+  #root header .actions .btn {
+    padding: 10px;
+  }
+}
+@media (max-height: 500px) {
+  #root header nav.open {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 5px;
+  }
+}
+#root header a.hc-bell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  flex: none;
+  height: 40px;
+  color: #1559aa;
+  border-radius: 50%;
+  background: #eaf3ff;
+}
+.hc-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #cc183e;
+  color: white;
+  border-radius: 99px;
+  min-width: 20px;
+  min-height: 20px;
+  font: 700 12px/1.25 system-ui;
+  padding: 2px 6px;
+  box-shadow: 0 0 0 2px white;
+}
+.hc-bell .hc-count {
+  position: absolute;
+  right: -4px;
+  top: -5px;
+}
+.hc-summary {
+  margin-bottom: 24px;
+}
+.hc-summary > a {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 3px;
+  border-top: 1px solid #e4eaf3;
+}
+.hc-summary > .split {
+  margin-bottom: 12px;
+}
+.save-card {
+  min-width: 0;
+  position: relative;
+}
+.save-card .listing {
+  height: 100%;
+}
+button.fav-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: white;
+  color: #40536e;
+  padding: 0;
+  min-height: 44px;
+  width: 44px;
+  box-shadow: 0 2px 12px #102e5426;
+  border: 1px solid #dce5ef;
+}
+.save-card > button.fav-heart {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+button.fav-heart:is(:hover, [aria-pressed="true"]) {
+  color: #cf1746;
+  background: #fff3f6;
+  border-color: #ffbccb;
+}
+button.fav-heart.inline-heart {
+  width: auto;
+  border-radius: 24px;
+  padding: 8px 16px;
+  gap: 8px;
+  margin: 10px 0;
+}
+.listing-stars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: #54657a;
+  font-size: 13px;
+  margin: 7px 0;
+}
+.listing-stars b {
+  font-size: 14px;
+  color: #142c4a;
+}
+.stars-track {
+  display: inline-flex;
+  gap: 2px;
+  color: #d5dce5;
+}
+.stars-track > span {
+  position: relative;
+}
+.stars-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  color: #e89309;
+  overflow: hidden;
+}
+.stars-track svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  max-width: none;
+  fill: currentColor;
+  color: inherit;
+}
+@media print {
+  .hc-rail,
+  .fav-heart,
+  .hc-bell,
+  .hc-summary {
+    display: none !important;
+  }
+}

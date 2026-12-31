@@ -1,7 +1,8 @@
+import {alerts} from "./alerts.js";
 import { ngoTypes } from "../ngo-types.js";
 import { consultation, letterhead } from "./consultation.js";
 import { features } from "./features.js";
-import { feedback } from "./feedback.js";
+import { feedback, Feedback } from "./feedback.js";
 import { gallery } from "./gallery.js";
 import { readablePdf } from "./pdf.js";
 import { verification } from "./verification.js";
@@ -209,6 +210,7 @@ const limited = rateLimit({
   message: { error: "Too many attempts. Try later." },
 });
 consultation(api,{gate,check,field});
+alerts(api,{gate,check});
 features(api, {gate,check,field});
 feedback(api, { gate, check, field, limited: rateLimit({
   windowMs: 900000, limit: 30, keyGenerator: req => req.user.id,
@@ -513,15 +515,21 @@ api.get("/directory", async (req, res) => {
     approved,
     "labName address city state testsAvailable phoneNumber labImage gallery",
   );
+  const ratings=await Feedback.aggregate([
+    {$match:{status:"Published"}},
+    {$group:{_id:{role:"$role",id:"$listing"},average:{$avg:"$rating"},count:{$sum:1}}}
+  ]);
+  const scores=new Map(ratings.map(x=>[x._id.role+":"+x._id.id,{average:x.average,count:x.count}]));
+  const rated=(role,items)=>items.map(item=>({...item.toObject(),rating: scores.get(role+":"+item.id)||{average:0,count:0}}));
   res.json({
     googleEnabled,
-    doctor,
-    hospital,
-    lab,
-    ngo: await entities.ngo.find(
+    doctor:rated("doctor",doctor),
+    hospital:rated("hospital",hospital),
+    lab:rated("lab",lab),
+    ngo: rated("ngo",await entities.ngo.find(
       approved,
       "name city address phone email about gallery ngoType ngoImage",
-    ),
+    )),
     notices: (await Notice.find().sort("-createdAt").limit(10).lean()).map(n =>
       n.text === "Demo directory · All providers and bookings are fictional. Use sample details only."
         ? {...n,text:"Demo directory · All listings and bookings are fictional. Use sample details only."} : n),

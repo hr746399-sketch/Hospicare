@@ -79,6 +79,7 @@ for (const m of Object.values(accounts))
     version: { type: Number, default: 0 },
   });
 Patient.schema.add({
+  favourites:{type:[String],default:[]},
   approvalStatus: { type: String, default: "Pending" },
   city: String,
   need: String,

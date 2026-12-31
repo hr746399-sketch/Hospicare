@@ -100,7 +100,9 @@ test(
       const messages=await doctor(path);
       assert.equal(messages.rows[0].text,"Visit question");
       assert.equal((await doctor("consultations")).find(x=>x.id===v._id).unread,1);
+      assert.ok((await doctor("alerts")).counts.chat>0);
       await doctor(path+"/read",{through:messages.rows[0]._id},"PUT");
+      assert.equal((await doctor("alerts")).counts.chat,0);
       assert.ok((await p(path)).rows[0].readAt, "The patient sees the doctor read receipt");
       assert.equal((await doctor("consultations")).find(x=>x.id===v._id).unread,0);
       await doctor(path,{text:"Visit reply"},"POST",201);

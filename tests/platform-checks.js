@@ -25,6 +25,16 @@ export async function platformChecks({
   await admin(room, { text: "Resolved" });
   assert.equal((await doctor("support")).at(-1).text, "Resolved");
   assert.deepEqual(await hospital(room), []);
+  assert.equal((await admin("alerts")).counts.support,1);
+  assert.equal((await admin("inbox"))[0].unread,1);
+  await admin(room.replace("support?", "support/read?"),{ids:[(await admin(room))[0]._id]},"PUT");
+  assert.equal((await admin("alerts")).counts.support,0);
+  assert.equal((await doctor("alerts")).counts.support,1);
+  const a=await p("alerts");
+  assert.ok(a.counts.visits>0);
+  await p("alerts/read",{sections:["visits"],until:a.until},"PUT");
+  assert.equal((await p("alerts")).counts.visits,0);
+  assert.ok((await doctor("alerts")).counts.visits>0);
   const photo = new FormData();
   photo.append(
     "file",

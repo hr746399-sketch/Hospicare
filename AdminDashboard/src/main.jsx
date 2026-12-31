@@ -1,3 +1,4 @@
+import {Navigation,HeaderBell,ChannelBadge} from "../../Client-Side/src/Navigation";
 import { Moderation } from "./Moderation";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -55,14 +56,14 @@ function Admin() {
         Moderation,
       }}
     >
-      <header>
+      <Navigation><header>
         <div className="bar wrap">
           <a href="/">
             <img src="/admin/hospicare_logo.jpg" width="132" alt="HospiCare" />
           </a>
           <strong>Administration</strong>
           {me?.role === "admin" && <a href="/provider/" target="_blank" rel="noopener">Provider portal ↗</a>}
-          <a href="/">Patient site</a>
+          <a href="/">Patient site</a><HeaderBell/>
         </div>
       </header>
       {notice && (
@@ -100,7 +101,7 @@ function Admin() {
           />
         </Routes>
       )}
-    </Context.Provider>
+    </Navigation></Context.Provider>
   );
 }
 createRoot(document.getElementById("root")).render(

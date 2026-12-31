@@ -1,3 +1,4 @@
+import {HeartButton,Rating} from "./ListingTools";
 import { ngoTypes, ngoTypeLabel } from "../../ngo-types";
 import { Feedback } from "./Feedback";
 import CardSlider from "./CardSlider";
@@ -123,9 +124,8 @@ export function Cards({ role, items, speciality = "", grid = false }) {
   const cards = items.map((p) => {
     const h = data.hospital.find((x) => x._id === p.hospitalId) || p;
     return (
-      <Link
+      <div className="save-card" key={p._id}><Link
         className={"card listing " + role}
-        key={p._id}
         to={
           (role === "hospital"
             ? "/hospitalDetails/"
@@ -145,6 +145,7 @@ export function Cards({ role, items, speciality = "", grid = false }) {
             {h.city}
             {p.distance != null ? " · " + p.distance.toFixed(1) + " km" : ""}
           </p>
+          <Rating rating={p.rating}/>
           <p>
             {role === "doctor"
               ? p.experience + " years of experience"
@@ -164,7 +165,7 @@ export function Cards({ role, items, speciality = "", grid = false }) {
             </span>
           </div>
         </div>
-      </Link>
+      </Link><HeartButton role={role} item={p}/></div>
     );
   });
   return grid ? (
@@ -374,7 +375,7 @@ export function Details() {
         <Portrait role={role} item={p} />
         <div>
           <small>{role==="ngo"?ngoTypeLabel(p.ngoType):p.speciality || p.hospitalType || labels[role]}</small>
-          <h2>{p[names[role]]}</h2>
+          <h2>{p[names[role]]}</h2><Rating rating={p.rating}/><HeartButton inline role={role} item={p}/>
           {hospital && (
             <>
               <Link to={"/details/hospital/" + h._id}>{h.hospitalName}</Link>

@@ -13,11 +13,12 @@ const chatSchema = new mongoose.Schema(
     sender: String,
     text: String,
     admin: Boolean,
+    readAt: Date,
   },
   { timestamps: true },
 );
 chatSchema.index({ room: 1, _id: -1 });
-const Chat = mongoose.model("SupportChat", chatSchema);
+export const Chat = mongoose.model("SupportChat", chatSchema);
 const Plan = mongoose.model(
   "FeaturePlan",
   new mongoose.Schema({
@@ -26,7 +27,7 @@ const Plan = mongoose.model(
     price: Number,
   }),
 );
-const Pass = mongoose.model(
+export const Pass = mongoose.model(
   "FeaturePass",
   new mongoose.Schema({
     _id: String,
@@ -36,7 +37,7 @@ const Pass = mongoose.model(
     price: Number,
     decision: String,
     reviewer: String,
-  }),
+  },{timestamps:true}),
 );
 const plan = async () =>
   (await Plan.findById("reports").lean()) || { enabled: false, price: 0 };
@@ -101,9 +102,15 @@ export function features(api, { gate, check, field }) {
     }
     res.json(
       (
-        await Chat.find(query, "admin text createdAt").sort("-_id").limit(50)
+        await Chat.find(query, "admin text createdAt readAt").sort("-_id").limit(50)
       ).reverse(),
     );
+  });
+  api.put("/support/read",gate(...staff),async(req,res)=>{
+    const ids=req.body?.ids;
+    check(Array.isArray(ids)&&ids.length<=50&&ids.every(id=>typeof id==="string"&&/^[a-f0-9]{24}$/.test(id)),"Invalid messages.",400);
+    await Chat.updateMany({room:await room(req),admin:req.role!=="admin",readAt:null,_id:{$in:ids}},{$set:{readAt:new Date()}});
+    res.json({ok:true});
   });
   api.get("/inbox", gate("admin"), async (req, res) => {
     res.json(
@@ -114,6 +121,7 @@ export function features(api, { gate, check, field }) {
             _id: "$room",
             last: { $first: "$createdAt" },
             admin: { $first: "$admin" },
+            unread: {$sum:{$cond:[{$and:[{$eq:["$admin",false]},{$not:["$readAt"]}]},1,0]}},
           },
         },
         { $sort: { last: -1 } },
