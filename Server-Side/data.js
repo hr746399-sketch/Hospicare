@@ -49,7 +49,7 @@ export const accounts = {
   lab: Lab,
   admin: Admin,
 };
-for (const role of ["hospital", "lab", "ngo"])
+for (const role of ["hospital", "lab", "ngo", "doctor"])
   accounts[role].schema.add({ gallery: { type: [String], default: [] } });
 export const names = {
   patient: "fullName",
@@ -61,6 +61,7 @@ export const names = {
 };
 for (const m of Object.values(accounts))
   m.schema.add({
+    avatar: String,
     emailVerified: Boolean,
     reviewPassed: Boolean,
     registrationKey: { type: String, unique: true, sparse: true },

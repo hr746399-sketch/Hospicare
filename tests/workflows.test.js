@@ -1,3 +1,4 @@
+import { platformChecks } from "./platform-checks.js";
 import { PDFDocument } from "pdf-lib";
 async function sample(i) {
   const doc = await PDFDocument.create();
@@ -58,7 +59,7 @@ test(
     await p("accounts", undefined, "GET", 403);
     const date = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
     const id = d.doctor.find((x) => x.name === "Dr. Meera Shah")._id;
-    const slots = await guest("slots?role=doctor&id=" + id + "&date=" + date);
+    const slots = await p("slots?role=doctor&id=" + id + "&date=" + date);
     const b = {
       date,
       id,
@@ -85,7 +86,7 @@ test(
       (await p("visits")).prescriptions.some((x) => x.appointmentId === v._id),
     );
     const l = d.lab.find((x) => x.city === "Delhi");
-    const times = await guest("slots?role=lab&id=" + l._id + "&date=" + date);
+    const times = await p("slots?role=lab&id=" + l._id + "&date=" + date);
     const book = await p(
       "book",
       {
@@ -94,10 +95,12 @@ test(
         date,
         time: times.at(-1),
         test: l.testsAvailable[0],
+        paymentMode:"online",
       },
       "POST",
       201,
     );
+    assert.equal(book.paymentMode,"online");
     await lab("visits/" + book._id, { status: "Approved" }, "PUT");
     const f = new FormData();
     f.append("id", book._id);
@@ -124,10 +127,11 @@ test(
       "PUT",
     );
     assert.equal((await p("me")).user.speciality, "Cardiology");
-    const schedule = await guest(
+    const schedule = await p(
       "hospitals/" + b.hospitalId + "/availability?date=" + date,
     );
     assert.ok(!schedule[id].includes(b.time));
+    await t.test("Private chat, profile, billing, subscription and report gates",async()=>platformChecks({guest,p,doctor,hospital,lab,admin,id,v,book}));
     assert.ok(
       Object.keys(schedule).every(
         (k) => d.doctor.find((x) => x._id === k).hospitalId === b.hospitalId,
@@ -245,11 +249,11 @@ test("Isolated portal sign-in and public galleries", {skip:process.env.HC_TEST!=
   await portal("login",{role:"patient"},"POST",403);
   const patient=await login("patient"), doctor=await login("doctor");
   await patient("gallery",{},"POST",403);
-  await doctor("gallery",{},"POST",403);
+  await doctor("gallery",{},"POST",400);
   const {readFile}=await import("node:fs/promises");
   const bytes=await readFile("Client-Side/public/doctor-01.webp");
   const other=await login("hospital");
-  for(const role of ["ngo","lab","hospital"]){
+  for(const role of ["ngo","lab","hospital","doctor"]){
     const owner=client(role);
     await owner("login",{role,email:(role==="ngo"?"help0":role)+"@example.test",password:"DemoCare!2026"});
     const id=(await owner("me")).user._id;

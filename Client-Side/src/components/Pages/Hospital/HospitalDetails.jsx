@@ -1,12 +1,12 @@
 import { Feedback } from "../../../Feedback";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useApp, Empty, Title } from "../../../shared";
-import { Portrait } from "../../../Explore";
+import { Portrait, PatientOnly, Cards } from "../../../Explore";
 import { Gallery } from "../../../Gallery";
 import BookFeature from "./BookFeature";
 export default function HospitalDetail() {
   const { id } = useParams(),
-    { data } = useApp(),
+    { data, me } = useApp(),
     [params] = useSearchParams();
   const hospi = data.hospital.find((h) => h._id === id);
   if (!hospi)
@@ -50,12 +50,13 @@ export default function HospitalDetail() {
       </div>
       <Gallery key={id} role="hospital" item={hospi} />
       <Title>Book at {hospi.hospitalName}</Title>
-      <BookFeature
+      {!me && doctors.length > 0 && <Cards role="doctor" items={doctors} />}
+      <PatientOnly><BookFeature
         key={id}
         id={id}
         doctors={doctors}
         initial={params.get("speciality") || ""}
-      />
+      /></PatientOnly>
       <Feedback key={id} role="hospital" id={id} />
     </div>
   );

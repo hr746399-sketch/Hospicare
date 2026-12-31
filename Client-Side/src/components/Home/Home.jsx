@@ -5,16 +5,9 @@ import FindPage from "./Sections/FindPage";
 import { useApp, Title, specials, labels } from "../../shared";
 import { Cards } from "../../Explore";
 import { Stethoscope } from "lucide-react";
-import { Care } from "../../Care";
+
 export default function Home() {
   const { me, data, paths } = useApp();
-  if (me?.role === "patient")
-    return (
-      <div className="wrap page">
-        <Care />
-        <FindPage />
-      </div>
-    );
   return (
     <>
       <Header />

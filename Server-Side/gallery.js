@@ -3,9 +3,12 @@ import { accounts } from "./data.js";
 import { storePhoto, photoPattern } from "./extras.js";
 import { removeFile, sendFile } from "./files.js";
 
-const roles = ["hospital", "lab", "ngo"];
+const roles = ["hospital", "lab", "ngo", "doctor"];
 const max = 12;
 const live = {reviewPassed:true, approvalStatus:"Approved", disabled:{$ne:true}};
+function approved(role) {
+  return role === "doctor" ? {reviewPassed:true,verificationStatus:"Approved",hospitalConfirmed:true,disabled:{$ne:true}} : live;
+}
 const upload = multer({limits:{fileSize:4*1024*1024,files:1}}).single("file");
 
 export function gallery(api, {gate,check}) {
@@ -18,7 +21,7 @@ export function gallery(api, {gate,check}) {
     }
     // Enforce the limit in the same operation that appends the photo.
     const result = await accounts[req.role].updateOne(
-      {_id:req.user.id,...live,["gallery."+(max-1)]:{$exists:false}},
+      {_id:req.user.id,...approved(req.role),["gallery."+(max-1)]:{$exists:false}},
       {$push:{gallery:file}}
     );
     if (!result.modifiedCount) {
@@ -39,8 +42,12 @@ export function gallery(api, {gate,check}) {
   });
   api.get("/gallery/:role/:id/:file",async(req,res)=>{
     const {role,id,file} = req.params;
+    if(role==="doctor"){
+      const d=await accounts.doctor.findById(id,"hospitalId");
+      check(d && await accounts.hospital.exists({_id:d.hospitalId,...live}),"Photo not found.",404);
+    }
     check(roles.includes(role) && photoPattern.test(file) &&
-      await accounts[role].exists({_id:id,...live,gallery:file}),"Photo not found.",404);
+      await accounts[role].exists({_id:id,...approved(role),gallery:file}),"Photo not found.",404);
     await sendFile(res,file);
   });
 }

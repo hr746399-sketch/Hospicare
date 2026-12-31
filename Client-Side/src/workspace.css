@@ -1,0 +1,222 @@
+.panel aside,
+.panel aside div {
+  overflow: visible;
+  white-space: normal;
+  height: auto;
+  max-height: none;
+  position: static;
+}
+.panel aside div {
+  display: grid;
+  gap: 5px;
+  align-items: stretch;
+}
+.panel aside a,
+.panel aside button {
+  min-height: 42px;
+  line-height: 1.35;
+  white-space: normal;
+}
+.panel aside a.hc-head {
+  padding: 0;
+  width: fit-content;
+  margin-bottom: 12px;
+}
+.hc-avatar {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #e0efff;
+  color: #14439a;
+  font-size: 26px;
+  font-weight: 700;
+  border: 3px solid #bfdcff;
+}
+.hc-block {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin-block: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+}
+.hc-block > * {
+  min-width: 0;
+  margin-block: 0;
+}
+.hc-block > button {
+  justify-self: start;
+}
+.hc-block form label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+}
+.hc-block form:not(.hc-row) button {
+  margin-top: 12px;
+}
+.hc-row,
+.panel .split,
+.panel .filters,
+.panel .actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hc-row {
+  align-items: end;
+}
+.hc-row label {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.hc-stats {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+.hc-stats h3 {
+  font-size: 24px;
+  margin: 6px 0 0;
+}
+.hc-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--ice);
+  max-height: 420px;
+  overflow-y: auto;
+  border-radius: 14px;
+}
+.hc-log article {
+  background: white;
+  align-self: start;
+  padding: 12px 16px;
+  border-radius: 14px;
+  max-width: 88%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hc-log .hc-out {
+  align-self: end;
+  background: #dceaff;
+}
+.panel section,
+.panel section > * {
+  min-width: 0;
+}
+.panel section .card,
+.panel section form {
+  overflow-wrap: anywhere;
+}
+.panel section .card + .card:not(.grid > *),
+.panel section .split + form {
+  margin-top: 14px;
+}
+.panel article > button + button,
+.panel section > button + button,
+.page section.card > button + button {
+  margin-inline-start: 10px;
+  margin-block: 6px;
+}
+.panel section select + button {
+  margin-block: 12px;
+}
+.panel .filters,
+.panel .split {
+  row-gap: 12px;
+}
+.page .times {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.page .card form {
+  row-gap: 14px;
+}
+.page .detail .btn {
+  margin-block: 6px;
+}
+.panel input,
+.panel textarea,
+.panel select,
+.panel button,
+.hc-block img {
+  max-width: 100%;
+}
+@media (max-width: 920px) {
+  .panel aside div {
+    grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+    gap: 8px;
+  }
+  .panel aside div a,
+  .panel aside div button {
+    display: flex;
+    align-items: center;
+    padding: 9px;
+    font-size: 14px;
+    border: 1px solid #92a6c54d;
+  }
+  .panel aside button {
+    margin: 0;
+  }
+  .panel aside {
+    margin-bottom: 24px;
+  }
+}
+@media (max-width: 600px) {
+  .panel .split {
+    align-items: start;
+  }
+  .panel .split h2 {
+    font-size: 21px;
+  }
+  .panel section .hc-block {
+    padding-inline: 0;
+  }
+  .panel section .card.hc-block {
+    padding: 15px;
+  }
+  .hc-row > button,
+  .hc-row > label {
+    width: 100%;
+  }
+  .panel section .hc-row > button + button {
+    margin: 0;
+  }
+  header .bar .actions {
+    gap: 6px;
+  }
+  header .actions .btn {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  header .actions .plain {
+    padding: 6px;
+  }
+  header .bar .logo img {
+    max-width: 28vw;
+  }
+}
+@media (max-width: 600px) {
+  .page .venue-strip > div {
+    flex-basis: 46%;
+  }
+  .panel section .card > button,
+  .panel section .card form > button {
+    margin-block: 7px;
+  }
+  .panel section .card > button + button {
+    margin-left: 0;
+    margin-right: 8px;
+  }
+  .panel section .card > button {
+    margin-right: 8px;
+  }
+}

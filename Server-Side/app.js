@@ -1,3 +1,4 @@
+import { features } from "./features.js";
 import { feedback } from "./feedback.js";
 import { gallery } from "./gallery.js";
 import { readablePdf } from "./pdf.js";
@@ -201,6 +202,7 @@ const limited = rateLimit({
   limit: 50,
   message: { error: "Too many attempts. Try later." },
 });
+features(api, {gate,check,field});
 feedback(api, { gate, check, field, limited: rateLimit({
   windowMs: 900000, limit: 30, keyGenerator: req => req.user.id,
   message: { error: "Too many review attempts. Try later." },
@@ -469,7 +471,7 @@ const approved = {
 const hospitalFields =
   "hospitalName hospitalImage gallery latitude longitude city state address services hospitalType phoneNumber";
 const doctorFields =
-  "name speciality experience consultationFee hospitalId qualification about doctorImage availableSlots";
+  "gallery name speciality experience consultationFee hospitalId qualification about doctorImage availableSlots";
 api.put("/preferences", gate("patient"), async ({ user, body }, res) => {
   check(
     ["doctor", "lab", "hospital", "ngo"].includes(body.need),
@@ -549,7 +551,7 @@ async function free(r, p, date) {
   });
   return slots(p, date).filter((t) => !taken.includes(t));
 }
-api.get("/hospitals/:id/availability", async ({ params, query }, res) => {
+api.get("/hospitals/:id/availability", gate("patient"), async ({ params, query }, res) => {
   check(
     await Hospital.exists({ _id: params.id, ...approved }),
     "Hospital unavailable.",
@@ -593,7 +595,7 @@ api.get("/hospitals/:id/availability", async ({ params, query }, res) => {
     ),
   );
 });
-api.get("/slots", async ({ query: q }, res) =>
+api.get("/slots", gate("patient"), async ({ query: q }, res) =>
   res.json(await free(q.role, await provider(q.role, q.id), field(q.date))),
 );
 api.post("/book", gate("patient"), async ({ body: b, user: u }, res) => {
@@ -646,6 +648,7 @@ api.post("/book", gate("patient"), async ({ body: b, user: u }, res) => {
     check(old, "Unable to reschedule.", 409);
     return res.json(old);
   }
+  data.paymentMode = b.paymentMode === "online" ? "online" : "facility";
   res.status(201).json(await Appointment.create(data));
 });
 const scope = (req) =>

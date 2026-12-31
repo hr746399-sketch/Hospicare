@@ -15,7 +15,7 @@ export function Gallery({role,item,remove,busy}) {
   const name = item[names[role]];
   const move = delta => setIndex((current+files.length+delta)%files.length);
   return <section className="venue-gallery" aria-label="Location photos">
-    {!remove && <h3><Images size={20}/> Location photos <small>{files.length}</small></h3>}
+    {!remove && <h3><Images size={20}/> Listing photos <small>{files.length}</small></h3>}
     <div className="venue-strip">
       {files.map((file,i)=><div key={file}>
         <button type="button" className="venue-thumb" onClick={()=>{setIndex(i);dialog.current.showModal()}}>
@@ -74,7 +74,7 @@ export function GalleryManager(){
     finally{setBusy(false)}
   }
   return <div className="card pad venue-editor">
-    <div className="split"><strong>Public location photos</strong><small>{count} / 12</small></div>
+    <div className="split"><strong>Public listing photos</strong><small>{count} / 12</small></div>
     <p>Show your entrance, rooms and facilities. Leave out patients, records and personal details.</p>
     {count<12 && <form onSubmit={submit} className="form">
       <label>Choose one or more photos · JPG, PNG or WebP · 4 MB each

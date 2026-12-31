@@ -67,7 +67,7 @@ export function extras(api, { gate, limited, check, signIn }) {
         });
         check(user && (!user.googleId || user.googleId === p.sub));
         await signIn(req, role, user);
-        res.redirect(prefix + "/dashboard");
+        res.redirect(role === "patient" ? "/" : prefix + "/dashboard");
       } catch {
         res.redirect(prefix + "/login?googleError=1&role=" + encodeURIComponent(role || ""));
       }

@@ -13,6 +13,9 @@ const appointmentSchema = new mongoose.Schema(
     slotKey: String,
     patientKey: String,
     fee: Number,
+    paymentMode: {type:String,default:"facility"},
+    paidAt: Date, paidVia: String, receivedBy: String,
+    checkout: {type:String,select:false},
     doctorId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Doctor",

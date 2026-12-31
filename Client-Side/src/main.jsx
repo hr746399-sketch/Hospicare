@@ -118,9 +118,7 @@ function App() {
           <nav className={menu ? "open" : ""}>
             <NavLink to="/">Home</NavLink>
             {links}
-            <Link className="mobile" to="/register">
-              Register
-            </Link>
+            {!me && <Link className="mobile" to="/register">Register</Link>}
           </nav>
           <div className="actions">
             {me ? (

@@ -137,6 +137,7 @@ export function Cards({ role, items, speciality = "", grid = false }) {
         <div className="content">
           <small>{p.speciality || p.hospitalType || labels[role]}</small>
           <h3>{p[names[role]]}</h3>
+          {p.gallery?.length>0 && <small>{p.gallery.length} listing photo{p.gallery.length===1?"":"s"}</small>}
           <p>
             <MapPin size={16} />
             {role === "doctor" ? h.hospitalName + ", " : ""}
@@ -157,7 +158,7 @@ export function Cards({ role, items, speciality = "", grid = false }) {
                 : "View details"}
             </b>
             <span className="textlink">
-              {role === "doctor" ? "View slots" : ""}
+              {role === "doctor" ? "View details" : ""}
               <ArrowRight size={18} />
             </span>
           </div>
@@ -325,7 +326,7 @@ function useItem() {
   const hospital = data.hospital.find((x) => x._id === item?.hospitalId);
   return { role, item, hospital, id };
 }
-function PatientOnly({ children }) {
+export function PatientOnly({ children }) {
   const { me } = useApp(),
     loc = useLocation();
   if (!me)
@@ -416,6 +417,7 @@ export function Details() {
         </div>
       </div>
       <Gallery key={id} role={role} item={p} />
+      {hospital?.gallery?.length > 0 && <><h3>{hospital.hospitalName}</h3><Gallery key={hospital._id} role="hospital" item={hospital} /></>}
       <Feedback key={role + id} role={role} id={id} />
       {role === "hospital" && (
         <>
@@ -430,7 +432,8 @@ export function Details() {
     </div>
   );
 }
-export function Book() {
+export function Book() { return <PatientOnly><BookingForm /></PatientOnly>; }
+function BookingForm() {
   const { role, item: p, id, hospital } = useItem(),
     { nav, show } = useApp(),
     [params] = useSearchParams();
@@ -468,12 +471,13 @@ export function Book() {
       <Title>{replace ? "Reschedule visit" : "Book a visit"}</Title>
       <section className="card pad">
         <h3>{p[names[role]]}</h3>
+          {p.gallery?.length>0 && <small>{p.gallery.length} listing photo{p.gallery.length===1?"":"s"}</small>}
         <p>
           {hospital
             ? hospital.hospitalName +
               " · ₹" +
               p.consultationFee +
-              " · Pay at visit"
+              " · Pay online or at the facility"
             : p.address}
         </p>
         <Field
@@ -540,6 +544,10 @@ export function Book() {
                 optional
               />
             )}
+            {!replace && <label>Payment preference
+              <select name="paymentMode"><option value="facility">Pay at facility</option><option value="online">Online after visit</option></select>
+              <small>Online checkout is available in My account → Payments after completion when the facility has enabled it. You can still pay at the facility.</small>
+            </label>}
             <small>
               Your request is awaiting confirmation. Check My account for
               updates.

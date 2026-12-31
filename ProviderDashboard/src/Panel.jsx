@@ -1,3 +1,4 @@
+import { Avatar, Billing, Chat, Membership, Monthly } from "../../Client-Side/src/Workspace";
 import { GalleryManager } from "../../Client-Side/src/Gallery";
 import Analytics from "../../Client-Side/src/Analytics";
 import { Care } from "../../Client-Side/src/Care";
@@ -32,6 +33,10 @@ const tabs = {
   community: "Community requests",
   notices: "Notifications",
   gallery: "Photo gallery",
+  billing: "Revenue",
+  support: "Admin chat",
+  membership: "Subscription",
+  monthly: "Advanced reports",
   profile: "Profile & settings",
 };
 const plural = {
@@ -158,7 +163,9 @@ export function Panel() {
     ...(["admin", "doctor", "hospital", "lab"].includes(r)
       ? ["analytics"]
       : []),
-    ...(["hospital","ngo","lab"].includes(r) ? ["gallery"] : []),
+    ...(r!=="ngo"?["billing"]:[]),
+    "support","membership","monthly",
+    ...(["hospital","ngo","lab","doctor"].includes(r) ? ["gallery"] : []),
     "notices",
     "profile",
   ];
@@ -185,6 +192,7 @@ export function Panel() {
   return (
     <div className="wrap page panel">
       <aside>
+        <Avatar />
         <strong>{u[names[r]]}</strong>
         <small>{r.toUpperCase()} ACCOUNT</small>
         <div>
@@ -194,7 +202,7 @@ export function Panel() {
               to={"/dashboard/" + k}
               className={tab === k ? "selected" : ""}
             >
-              {tabs[k]}
+              {k==="support" && r==="admin"?"Provider chat":tabs[k]}
             </NavLink>
           ))}
           <button className="plain" onClick={logout}>
@@ -205,7 +213,7 @@ export function Panel() {
       </aside>
       <section>
         <div className="split">
-          <h2>{tabs[tab]}</h2>
+          <h2>{tab==="support" && r==="admin"?"Provider chat":tabs[tab]}</h2>
           <button
             className="plain"
             onClick={() => {
@@ -250,7 +258,7 @@ export function Panel() {
                 {["hospital", "admin", "doctor"].includes(r) && (
                   <div className="info">
                     Completed consultation fees · ₹
-                    {total.toLocaleString("en-IN")} (payment not tracked)
+                    {total.toLocaleString("en-IN")} · <Link to="/dashboard/billing">View collections</Link>
                     <p>
                       {Object.entries(
                         done.reduce((a, v) => {
@@ -277,7 +285,7 @@ export function Panel() {
                             key={k}
                             to={"/dashboard/" + k}
                           >
-                            {tabs[k]} ·{" "}
+                            {k==="support" && r==="admin"?"Provider chat":tabs[k]} ·{" "}
                             {
                               accounts[k].filter(
                                 (x) => statusOf(x) === "Pending",
@@ -363,7 +371,11 @@ export function Panel() {
               </>
             )}
             {tab === "gallery" && links.includes(tab) && <GalleryManager />}
-            {tab === "profile" && <Profile save={save} />}
+            {tab === "profile" && <><Avatar edit/><Profile save={save} /></>}
+            {tab === "billing" && links.includes(tab) && <Billing/>}
+            {tab === "support" && <Chat accounts={accounts}/>}
+            {tab === "membership" && <Membership/>}
+            {tab === "monthly" && <Monthly/>}
             {tab === "notices" && (
               <>
                 <Title>Visit updates</Title>
@@ -661,11 +673,13 @@ function Visits({ items, act, save, summary }) {
                 v.test,
                 v.consultationType,
                 v.fee != null ? "₹" + v.fee : null,
+                v.paidAt ? "Paid · "+v.paidVia : v.paymentMode==="online" ? "Online preferred" : "Pay at facility",
                 !patient && v.patientId?.phone,
               ]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            {v.status==="Completed" && <p><Link className="textlink" to="/dashboard/billing">View revenue →</Link></p>}
             {v.symptoms && <p>{v.symptoms}</p>}
             {!summary && (
               <>

@@ -1,3 +1,4 @@
+import { Avatar, Billing } from "./Workspace";
 import { Care } from "./Care";
 import { calendar } from "./calendar";
 import { useState, useEffect, useCallback } from "react";
@@ -21,6 +22,7 @@ const tabs = {
   records: "Medical records",
   community: "Community requests",
   notices: "Notifications",
+  billing: "Payments",
   profile: "Profile & settings",
 };
 function download(rows) {
@@ -115,6 +117,7 @@ export function Panel() {
   return (
     <div className="wrap page panel">
       <aside>
+        <Avatar />
         <strong>{u[names[r]]}</strong>
         <small>{r.toUpperCase()} ACCOUNT</small>
         <div>
@@ -234,7 +237,8 @@ export function Panel() {
                 ))}
               </>
             )}
-            {tab === "profile" && <Profile save={save} />}
+            {tab === "profile" && <><Avatar edit/><Profile save={save} /></>}
+            {tab === "billing" && links.includes(tab) && <Billing/>}
             {tab === "notices" && (
               <>
                 <Title>Visit updates</Title>
@@ -363,10 +367,12 @@ function Visits({ items, act, save, summary }) {
                 v.test,
                 v.consultationType,
                 v.fee != null ? "₹" + v.fee : null,
+                v.paidAt ? "Paid · "+v.paidVia : v.paymentMode==="online" ? "Online preferred" : "Pay at facility",
               ]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            {v.status==="Completed" && <p><Link className="textlink" to="/dashboard/billing">View payments →</Link></p>}
             {v.symptoms && <p>{v.symptoms}</p>}
             {!summary && (
               <>
