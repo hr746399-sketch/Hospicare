@@ -8,106 +8,17 @@
     padding-top: var(--bar-h, 83px);
   }
   html {
-    scroll-padding-top: calc(var(--bar-h, 83px) + var(--dock-h, 0px) + 12px);
-  }
-  .panel.page {
-    padding-top: 18px;
-  }
-  .panel .hc-rail > aside {
-    position: fixed;
-    top: calc(var(--bar-h, 83px) + 10px);
-    overflow: visible;
-    z-index: 8;
-    padding: 12px;
-  }
-  .panel .hc-rail aside div {
-    gap: 2px;
-  }
-  .panel .hc-rail aside div :is(a, button) {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 8px;
-    min-height: 32px;
-    margin: 0;
-    font-size: 14px;
-  }
-  .panel .hc-rail aside div a {
-    justify-content: space-between;
-  }
-  .hc-rail .hc-avatar {
-    height: 40px;
-    width: 40px;
-    font-size: 18px;
-  }
-  .panel .hc-rail aside a.hc-head {
-    margin: 0 8px 4px 0;
-    float: left;
-  }
-  .hc-rail aside strong {
-    display: block;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    font-size: 14px;
-  }
-  .hc-rail aside small {
-    margin: 1px 0 10px;
-    font-size: 10px;
-  }
-  .hc-switch {
-    display: none;
-  }
-  .compact-dock > aside {
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .panel:has(.compact-dock) {
-    padding-top: 78px;
-    row-gap: 0;
-  }
-  .panel:has(.compact-dock) > section {
-    grid-column: 1/-1;
-  }
-  .compact-dock .hc-switch {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    position: fixed;
-    top: var(--bar-h);
-    left: 0;
-    right: 0;
-    background: white;
-    padding: 8px 5%;
-    height: 64px;
-    box-shadow: 0 4px 14px #19365512;
-    z-index: 9;
-  }
-  .panel .hc-switch select {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    height: 44px;
-    padding: 6px 10px;
-  }
-  .hc-switch .plain {
-    padding: 10px;
-  }
-  #root:has(.panel .hc-rail:not(.compact-dock)) > footer {
-    margin-left: var(--rail-end);
-  }
-  #root:has(.panel) footer .bar {
-    flex-wrap: wrap;
+    scroll-padding-top: calc(var(--bar-h, 83px) + 12px);
   }
 }
-@media screen and (max-height: 810px) {
-  .panel .hc-rail aside div :is(a, button) {
-    min-height: 26px;
-    padding-block: 2px;
+@media screen and (min-width: 921px) {
+  .panel > aside.fits-screen {
+    position: sticky;
+    top: calc(var(--bar-h, 83px) + 12px);
   }
-  .panel .hc-rail aside div {
-    gap: 1px;
-  }
+}
+.panel > aside a .hc-count {
+  margin-inline-start: 6px;
 }
 @media (max-width: 1100px) {
   #root header .bar,
@@ -260,7 +171,6 @@ button.fav-heart.inline-heart {
   color: inherit;
 }
 @media print {
-  .hc-rail,
   .fav-heart,
   .hc-bell,
   .hc-summary {

@@ -6,7 +6,7 @@ import {
   useState,
   useRef,
 } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Bell, LogOut } from "lucide-react";
 import { api, useApp, names } from "./shared";
 import { Avatar } from "./Workspace";
@@ -125,13 +125,11 @@ function sectionName(k, role, tabs) {
 }
 export function Sidebar({ links, tabs, tab, inbox }) {
   const {
-      me: { role, user },
-      logout,
-    } = useApp(),
-    nav = useNavigate();
+    me: { role, user },
+    logout,
+  } = useApp();
   const { counts, total } = useContext(Alerts);
-  const rail = useRef(),
-    aside = useRef();
+  const aside = useRef();
   const count = (k) =>
     k === "chat" && inbox.list
       ? inbox.unread
@@ -139,85 +137,49 @@ export function Sidebar({ links, tabs, tab, inbox }) {
         ? total
         : counts[k];
   useLayoutEffect(() => {
-    const frame = rail.current,
-      element = aside.current,
-      head = document.querySelector("#root > header");
+    const element = aside.current;
+    const header = document.querySelector("#root > header");
     function measure() {
-      const { left, width } = frame.getBoundingClientRect();
-      element.style.left = left + "px";
-      element.style.width = width + "px";
-      const compact = window.innerWidth <= 920 || window.innerHeight < 560;
-      const bottom = head.offsetHeight + element.offsetHeight + 20;
-      const fallback = compact || bottom > window.innerHeight;
-      frame.classList.toggle("compact-dock", fallback);
-      document.documentElement.style.setProperty(
-        "--dock-h",
-        fallback ? "64px" : "0px",
-      );
-      document.documentElement.style.setProperty(
-        "--rail-end",
-        Math.ceil(left + width + 20) + "px",
+      element.classList.toggle(
+        "fits-screen",
+        header.offsetHeight + element.offsetHeight + 24 <= window.innerHeight,
       );
     }
-    const resize = new ResizeObserver(measure);
-    [frame, element, head].forEach((x) => resize.observe(x));
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    observer.observe(header);
     window.addEventListener("resize", measure);
     measure();
     return () => {
-      resize.disconnect();
+      observer.disconnect();
       window.removeEventListener("resize", measure);
-      document.documentElement.style.setProperty("--dock-h", "0px");
     };
   }, []);
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [tab]);
   return (
-    <div ref={rail} className="hc-rail">
-      <aside ref={aside}>
-        <Avatar />
-        <strong>{user[names[role]]}</strong>
-        <small>{role.toUpperCase()} ACCOUNT</small>
-        <div>
-          {links.map((k) => (
-            <NavLink
-              key={k}
-              to={"/dashboard/" + k}
-              className={tab === k ? "selected" : ""}
-            >
-              {sectionName(k, role, tabs)}
-              <Badge n={count(k)} />
-            </NavLink>
-          ))}
-          <button className="plain" onClick={logout}>
-            <LogOut size={16} />
-            Sign out
-          </button>
-        </div>
-      </aside>
-      <div className="hc-switch">
-        <Avatar />
-        <select
-          aria-label="Dashboard menu"
-          value={tab}
-          onChange={(e) => nav("/dashboard/" + e.target.value)}
-        >
-          {links.map((k) => (
-            <option value={k} key={k}>
-              {sectionName(k, role, tabs)}
-              {count(k) ? " (" + count(k) + ")" : ""}
-            </option>
-          ))}
-        </select>
-        <button
-          className="plain"
-          aria-label="Sign out of dashboard"
-          onClick={logout}
-        >
-          <LogOut size={18} />
+    <aside ref={aside}>
+      <Avatar />
+      <strong>{user[names[role]]}</strong>
+      <small>{role.toUpperCase()} ACCOUNT</small>
+      <div>
+        {links.map((k) => (
+          <NavLink
+            key={k}
+            to={"/dashboard/" + k}
+            className={tab === k ? "selected" : ""}
+          >
+            {sectionName(k, role, tabs)}
+            <Badge n={count(k)} />
+          </NavLink>
+        ))}
+        <button className="plain" onClick={logout}>
+          <LogOut size={16} />
+          Sign out
         </button>
       </div>
-    </div>
+    </aside>
   );
 }
 export function NotificationSummary({ tabs }) {
