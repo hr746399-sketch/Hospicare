@@ -17,7 +17,7 @@ export function Account({ mode }) {
     await api(mode, b);
     if (login) {
       await refresh();
-      nav(next && /^\/(book|details)\//.test(next) ? next : "/");
+      nav(next && /^\/(book|details|meds)\//.test(next) ? next : "/");
       return;
     }
     show(

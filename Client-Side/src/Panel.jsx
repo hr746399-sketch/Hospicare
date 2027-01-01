@@ -1,3 +1,4 @@
+import {PatientOrderHistory} from "./MedicineOrders";
 import {VisitRequests} from "./Outreach";
 import {Cards} from "./Explore";
 import {Sidebar,NotificationSummary,notifyChange} from "./Navigation";
@@ -29,6 +30,7 @@ const tabs = {
   community: "Community requests",
   outreach:"Organisation visits",
   notices: "Notifications",
+  store:"Medicine orders",
   billing: "Payments",
   profile: "Profile & settings",
 };
@@ -150,6 +152,7 @@ export function Panel() {
           "Loading…"
         ) : (
           <>
+            {tab==="store"&&<PatientOrderHistory/>}
             {tab==="outreach"&&<VisitRequests/>}
             {tab==="favourites"&&<Favourites/>}
             {tab === "overview" && (

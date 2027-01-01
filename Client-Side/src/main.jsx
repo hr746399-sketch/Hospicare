@@ -1,3 +1,4 @@
+import {MedsStore} from "./MedsStore";
 import {useFavourites} from "./ListingTools";
 import {Navigation,HeaderBell,ChannelBadge} from "./Navigation";
 import { useEffect, useState } from "react";
@@ -120,7 +121,7 @@ function App() {
           {!authPage && <>
           <nav className={menu ? "open" : ""}>
             <NavLink to="/">Home</NavLink>
-            {links}
+            {links}<NavLink to="/meds">Meds Store</NavLink>
             {!me && <Link className="mobile" to="/register">Register</Link>}
           </nav>
           <div className="actions">
@@ -177,6 +178,7 @@ function App() {
         ) : (
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/meds/*" element={<MedsStore key={me?.user?._id||"guest"}/>} />
             {Object.entries(paths).map(([r, path]) => (
               <Route
                 key={path}

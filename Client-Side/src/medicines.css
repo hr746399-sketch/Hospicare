@@ -1,0 +1,443 @@
+.med {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  color: #142f51;
+}
+.med :is(h1, h2, h3, p, small, label) {
+  margin: 0;
+  letter-spacing: normal;
+}
+.med :is(h2, h3) {
+  line-height: 1.3;
+}
+.med h2 {
+  font-size: clamp(21px, 2.4vw, 28px);
+}
+.med h3 {
+  font-size: 19px;
+}
+.med p {
+  color: #536986;
+  line-height: 1.6;
+  margin-block: 6px;
+  font-size: 15px;
+}
+.med-empty {
+  text-align: center;
+  justify-items: center;
+  align-content: center;
+  min-height: 55vh;
+}
+.med-row,
+.med-actions,
+.med-step,
+.med-head a,
+.med-stars {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.med-row {
+  justify-content: space-between;
+}
+.med-row > * {
+  min-width: 0;
+}
+.med-row select {
+  width: auto;
+  max-width: 100%;
+}
+.med-head > a {
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.7px;
+  color: #104fa7;
+}
+.med-head .med-actions a {
+  background: #f0f6ff;
+  color: #21528f;
+  padding: 11px;
+  border-radius: 12px;
+  font-size: 14px;
+  gap: 6px;
+  font-weight: 650;
+}
+.med-head .med-actions a:is(.active, :hover) {
+  background: #1558bd;
+  color: white;
+}
+.med-head .med-actions b,
+.med-tag {
+  background: #d5f7ef;
+  color: #066256;
+  padding: 3px 7px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.med-banner {
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 90% 130%, #94e7d4, transparent 48%),
+    linear-gradient(116deg, #112e60, #116e89);
+  color: white;
+  padding: clamp(24px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.med-banner small {
+  color: #b4f3e8;
+  letter-spacing: 2px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.med-banner h1 {
+  font-size: clamp(28px, 3.5vw, 46px);
+  letter-spacing: -1px;
+  color: white;
+  margin-top: 8px;
+}
+.med-banner p {
+  color: #e3f4ff;
+  margin-bottom: 0;
+}
+.med-banner label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: white;
+  border-radius: 16px;
+  padding: 6px 14px;
+  color: #17466d;
+  flex: 1 1 300px;
+  max-width: 485px;
+  min-width: 0;
+}
+.med-banner input {
+  background: white;
+  min-width: 0;
+  border: 0;
+  padding: 12px 6px;
+  font-size: 16px;
+}
+.med-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.med .med-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  transition: box-shadow 0.2s;
+}
+.med-card:hover {
+  box-shadow: 0 8px 22px #18395914;
+}
+.med-card > a {
+  flex: 1;
+  font-weight: 400;
+}
+.med-art {
+  display: grid;
+  place-items: center;
+  min-height: 186px;
+  padding: 22px;
+  background: var(--soft, #edf6ff);
+  --accent: #2465b0;
+}
+.med-art.tone1 {
+  --soft: #fff1e3;
+  --accent: #b55625;
+}
+.med-art.tone2 {
+  --soft: #e7f8f3;
+  --accent: #057d72;
+}
+.med-art.tone3 {
+  --soft: #f0eeff;
+  --accent: #7155ac;
+}
+.med-art img {
+  height: 146px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.med-box {
+  width: min(155px, 96%);
+  display: grid;
+  gap: 4px;
+  min-height: 94px;
+  transform: rotate(-6deg);
+  background: white;
+  color: var(--accent);
+  box-shadow:
+    -5px 6px var(--accent),
+    0 20px 22px #15366022;
+  padding: 10px 12px;
+  border-top: 8px solid var(--accent);
+  border-radius: 5px;
+  line-height: 1.15;
+  font-size: 15px;
+}
+.med-box small {
+  font-size: 11px;
+}
+.med-text {
+  padding: 18px 16px 8px;
+}
+.med-text small,
+.med-detail small {
+  font-size: 13px;
+  color: #09746e;
+}
+.med-text h3,
+.med-detail h3 {
+  margin: 6px 0;
+}
+.med-stars {
+  color: #4a617f;
+  font-size: 13px;
+  gap: 5px;
+}
+.med-stars svg {
+  color: #e68d00;
+}
+.med-bottom {
+  padding: 12px 16px 18px;
+  font-size: 19px;
+}
+.med button {
+  font-size: 14px;
+  padding: 10px 14px;
+  margin: 0;
+  gap: 6px;
+}
+.med button.med-heart {
+  background: white;
+  color: #395676;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px #24456816;
+  padding: 10px;
+  width: 42px;
+  min-height: 42px;
+}
+.med-card .med-heart {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.med button.med-heart[aria-pressed="true"] {
+  color: #ca2252;
+}
+.med-step {
+  background: #eef6ff;
+  border-radius: 12px;
+  gap: 0;
+  flex-wrap: nowrap;
+}
+.med-step button {
+  background: none;
+  color: #135abd;
+  padding: 10px;
+}
+.med-step b {
+  min-width: 26px;
+  text-align: center;
+  font-size: 16px;
+}
+.med-detail,
+.med-checkout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  overflow: hidden;
+}
+.med-detail .med-art img {
+  height: 280px;
+}
+.med-line {
+  padding-block: 16px;
+  border-bottom: 1px solid #dbe6f3;
+  margin-bottom: 14px;
+}
+.med-form {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.med-form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.med-form :is(input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 16px;
+}
+.med [role="alert"] {
+  color: #af2444;
+}
+.med-admin .med-actions button,
+.med-orders .med-actions button {
+  margin: 0;
+}
+.med-orders article {
+  display: grid;
+  gap: 10px;
+}
+.med-orders .med-line {
+  margin: 0;
+}
+@media (min-width: 921px) and (max-width: 1260px) {
+  #root header .bar:has(nav a[href="/meds"]) nav {
+    gap: 12px;
+  }
+  #root header .bar:has(nav a[href="/meds"]) nav a {
+    font-size: 14px;
+  }
+  #root header .bar:has(nav a[href="/meds"]) .actions {
+    gap: 8px;
+  }
+}
+@media (min-width: 921px) and (max-width: 1100px) {
+  #root header .bar:has(nav a[href="/meds"]) {
+    width: 97%;
+  }
+  #root header .bar:has(nav a[href="/meds"]) .logo img {
+    width: 118px;
+  }
+  #root header .bar:has(nav a[href="/meds"]) .account-caption {
+    display: none;
+  }
+}
+@media (max-width: 1080px) {
+  .med-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  .med-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .med-detail,
+  .med-checkout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .med-grid {
+    gap: 10px;
+  }
+  .med-head .med-actions {
+    gap: 5px;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .med-head .med-actions a {
+    padding: 9px 6px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .med-text,
+  .med-bottom {
+    padding: 10px;
+  }
+  .med-text h3 {
+    font-size: 16px;
+  }
+  .med-text p {
+    font-size: 13px;
+  }
+  .med-art {
+    padding: 40px 14px 20px;
+    min-height: 165px;
+  }
+  .med-art img {
+    height: 112px;
+  }
+  .med-box {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .med-card button.med-heart {
+    width: 36px;
+    min-height: 36px;
+    padding: 6px;
+    right: 6px;
+    top: 6px;
+  }
+  .med-bottom > :is(button, .med-step) {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .med-bottom > button {
+    justify-content: center;
+    padding: 8px;
+  }
+  .med-cats button {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+  .med .pad {
+    padding: 15px;
+  }
+}
+@media (max-width: 365px) {
+  .med-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.med .card.med-row {
+  display: flex;
+}
+.med .card.med-form,
+.med .card.med-detail {
+  display: grid;
+}
+.med .card.med-form button {
+  margin: 0;
+}
+.med .med-card .med-bottom {
+  gap: 8px;
+}
+.med-orders > .card {
+  display: grid;
+}
+.med .med-card .med-bottom > b {
+  font-size: 16px;
+}
+.med .med-line > div:first-child {
+  flex: 1 1 155px;
+}
+.med-actions .btn {
+  text-align: center;
+}
+.med-grid .med-art {
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .med .med-form label {
+    font-size: 14px;
+  }
+  .med .med-form :is(button, input, select, textarea) {
+    width: 100%;
+    min-width: 0;
+  }
+  .med-checkout .med-line {
+    align-items: center;
+  }
+  .med-checkout .med-step {
+    flex: none;
+  }
+}

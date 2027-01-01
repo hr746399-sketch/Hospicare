@@ -1,3 +1,4 @@
+import {medicineStore} from "./store.js";
 import {outreach} from "./outreach.js";
 import {alerts} from "./alerts.js";
 import { ngoTypes } from "../ngo-types.js";
@@ -210,6 +211,7 @@ const limited = rateLimit({
   limit: 50,
   message: { error: "Too many attempts. Try later." },
 });
+medicineStore(api,{gate,check,field,limit:rateLimit({windowMs:900000,limit:30,keyGenerator:req=>req.user.id,message:{error:"Too many orders. Please retry later."}})});
 consultation(api,{gate,check,field});
 alerts(api,{gate,check});
 features(api, {gate,check,field});

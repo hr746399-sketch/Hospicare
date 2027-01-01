@@ -184,3 +184,5 @@ export function payments(api, { gate, check }) {
     },
   );
 }
+
+export { gateway, ready };

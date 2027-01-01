@@ -1,3 +1,4 @@
+import {MedOrder,MedReview} from "./store.js";
 import {OutreachVisit} from "./outreach.js";
 import mongoose from "mongoose";
 import {
@@ -20,7 +21,7 @@ const Seen = mongoose.model(
   }),
 );
 const roles = ["doctor", "hospital", "lab", "ngo", "patient"];
-const groups = ["visits", "notices", "records", "community", "membership","outreach"];
+const groups = ["visits", "notices", "records", "community", "membership","outreach","store"];
 const key = (req) => req.role + "-" + req.user.id;
 export function alerts(api, { gate, check }) {
   api.get("/alerts", gate(), async (req, res) => {
@@ -38,6 +39,8 @@ export function alerts(api, { gate, check }) {
     });
     const scope = admin ? {} : { [role + "Id"]: user._id };
     const queries = {};
+    if(patient)queries.store=MedOrder.countDocuments({...scope,updatedAt:newer("store")});
+    if(admin)queries.store=Promise.all([MedOrder.countDocuments({status:{$in:["Review","Placed"]}}),MedReview.countDocuments({status:"Pending"})]).then(([a,b])=>a+b);
     if(role==="ngo")queries.outreach=OutreachVisit.countDocuments({...scope,status:"Pending"});
     if(patient)queries.outreach=OutreachVisit.countDocuments({...scope,status:{$in:["Confirmed","Declined"]},updatedAt:newer("outreach")});
     queries.notices = Notice.find({ createdAt: newer("notices") }, "_id")

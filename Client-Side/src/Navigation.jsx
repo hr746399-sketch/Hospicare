@@ -284,7 +284,7 @@ export function NotificationSummary({ tabs }) {
     "notices",
     "records",
     "community",
-    ...(me.role==="patient"?["outreach"]:[]),
+    ...(me.role==="patient"?["outreach","store"]:[]),
     ...(me.role === "admin" ? [] : ["membership"]),
   ];
   const available = direct.filter((k) => counts[k] > 0);

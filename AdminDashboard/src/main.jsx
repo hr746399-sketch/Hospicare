@@ -1,3 +1,4 @@
+import {StoreAdmin} from "./StoreAdmin";
 import {Navigation,HeaderBell,ChannelBadge} from "../../Client-Side/src/Navigation";
 import { Moderation } from "./Moderation";
 import React, { useEffect, useState } from "react";
@@ -53,7 +54,7 @@ function Admin() {
         admin: true,
         Review,
         Audit,
-        Moderation,
+        Moderation, StoreAdmin,
       }}
     >
       <Navigation><header>
